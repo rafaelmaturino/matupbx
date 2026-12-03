@@ -137,7 +137,9 @@ abstract class Snep_Usuario extends Snep_Channel {
       $secret_key = $encryption_key;
       // hash
       $key = hash('sha256', $secret_key);
-      $iv = substr(hash('sha256', $secret_iv), 0, 16);
+      // $secret_iv was never defined, so every install shared the IV of the
+      // empty string. Derive it from the key instead.
+      $iv = substr(hash('sha256', $secret_key . '|iv'), 0, 16);
       $output = openssl_encrypt($string, $encrypt_method, $key, 0, $iv);
       return base64_encode($output);
     }
@@ -150,7 +152,7 @@ abstract class Snep_Usuario extends Snep_Channel {
         $secret_key = $encryption_key;
         // hash
         $key = hash('sha256', $secret_key);
-        $iv = substr(hash('sha256', $secret_iv), 0, 16);
+        $iv = substr(hash('sha256', $secret_key . '|iv'), 0, 16);
         return openssl_decrypt(base64_decode($string), $encrypt_method, $key, 0, $iv);
     }
 

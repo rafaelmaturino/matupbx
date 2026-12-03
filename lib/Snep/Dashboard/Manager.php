@@ -39,8 +39,13 @@ class Snep_Dashboard_Manager {
     public function get() {
         $db = Zend_Registry::get('db');
 
-        $dashboard = $db->query("SELECT dashboard FROM users WHERE id='$_SESSION[id_user]'")->fetchObject();
-        $array = unserialize($dashboard->dashboard);
+        $dashboard = $db->fetchRow($db->select()
+                ->from('users', array('dashboard'))
+                ->where('id = ?', (int) $_SESSION['id_user']));
+        if (!$dashboard) {
+            return array();
+        }
+        $array = unserialize($dashboard['dashboard']);
         if (is_array($array))
             return $array;
         else
@@ -70,7 +75,8 @@ class Snep_Dashboard_Manager {
                 $itens_verificados[] = $value;
         }
         $db = Zend_Registry::get('db');
-        $db->update("users", array('dashboard' => serialize($itens_verificados)), "id = '$_SESSION[id_user]'");
+        $db->update("users", array('dashboard' => serialize($itens_verificados)),
+                $db->quoteInto('id = ?', (int) $_SESSION['id_user']));
     }
 
     /**

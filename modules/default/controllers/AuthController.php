@@ -86,28 +86,32 @@ class AuthController extends Zend_Controller_Action {
             } else {
                 $db = Zend_Registry::get('db');
 
-                $authAdapter = new Zend_Auth_Adapter_DbTable($db);
-                $authAdapter->setTableName('users');
-                $authAdapter->setIdentityColumn('name');
-                $authAdapter->setCredentialColumn('password');
-                $authAdapter->setIdentity($username);
-                $authAdapter->setCredential(md5($password));
+                // Resolve the user with a bound parameter and verify the
+                // stored hash here: the legacy adapter only understood
+                // unsalted md5 and could not be upgraded in place.
+                $userRow = $db->fetchRow(
+                    $db->select()->from('users')->where('name = ?', $username)
+                );
 
-                // Autentication
-                $auth = Zend_Auth::getInstance();
-                $result = $auth->authenticate($authAdapter);
+                $verified = $userRow && Snep_Password::verify($password, $userRow['password']);
 
-                switch ($result->getCode()) {
-                    case Zend_Auth_Result::FAILURE_IDENTITY_NOT_FOUND:
-                    case Zend_Auth_Result::FAILURE_CREDENTIAL_INVALID:
-                        $this->view->message = $this->view->translate('User or password invalid');
-                        $this->view->msgclass = 'failure';
-                        break;
-                    case Zend_Auth_Result::SUCCESS:
-                        $auth->getStorage()->write($result->getIdentity());
+                if (!$verified) {
+                    $this->view->message = $this->view->translate('User or password invalid');
+                    $this->view->msgclass = 'failure';
+                } else {
+                    // Replace legacy md5 digests on the first good login.
+                    if (Snep_Password::needsRehash($userRow['password'])) {
+                        $db->update('users', array(
+                            'password' => Snep_Password::hash($password),
+                            'updated' => date('Y-m-d H:i:s'),
+                        ), $db->quoteInto('id = ?', (int) $userRow['id']));
+                    }
 
-                        $extension = $db->query("SELECT id, name FROM users WHERE name='$username'")->fetchObject();
-                        $_SESSION["ENCRYPTION_KEY"] = md5($password);
+                    $auth = Zend_Auth::getInstance();
+                    $auth->getStorage()->write($username);
+
+                    $extension = (object) $userRow;
+                    $_SESSION["ENCRYPTION_KEY"] = Snep_Password::sessionKey($password);
                         // Retaining the old verifica.php
                         $_SESSION['id_user'] = $extension->id;
                         $_SESSION['name_user'] = $username;
@@ -130,11 +134,6 @@ class AuthController extends Zend_Controller_Action {
                         }
 
                         $this->_redirect('/');
-                        break;
-                    default:
-                        $this->view->message = $this->view->translate('Authentication failure');
-                        $this->view->msgclass = 'failure';
-                        break;
                 }
             }
         }

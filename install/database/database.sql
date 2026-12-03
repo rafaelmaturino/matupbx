@@ -26,8 +26,14 @@
 
 CREATE DATABASE IF NOT EXISTS `snep`;
 
-GRANT ALL PRIVILEGES ON * . * TO 'snep'@'localhost' IDENTIFIED BY 'sneppass' WITH GRANT OPTION MAX_QUERIES_PER_HOUR 0 MAX_CONNECTIONS_PER_HOUR 0 MAX_UPDATES_PER_HOUR 0 MAX_USER_CONNECTIONS 0;
+-- Least privilege: the application database only. The password here is a
+-- placeholder replaced by matupbx-provision.sh (and by matupbx-db-init.sh
+-- from /etc/matupbx/secrets) on first boot.
+CREATE USER IF NOT EXISTS 'snep'@'localhost' IDENTIFIED BY 'CHANGEME_DB_PASSWORD';
 
-GRANT ALL PRIVILEGES ON `snep` . * TO 'snep'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, INDEX, ALTER,
+      CREATE TEMPORARY TABLES, LOCK TABLES, EXECUTE, CREATE VIEW, SHOW VIEW,
+      CREATE ROUTINE, ALTER ROUTINE, REFERENCES
+      ON `snep`.* TO 'snep'@'localhost';
 
 FLUSH PRIVILEGES;

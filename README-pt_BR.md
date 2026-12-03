@@ -1,31 +1,50 @@
-# O que é #
+# MatuPBX
 
-O SNEP é um PBX Livre baseado em Software que atende as necessidades de qualquer porte de negócio, com recursos que tornam a comunicação mais livre, flexível e inteligente.
+O MatuPBX é um PBX de software, fork livre do [SNEP 3](https://github.com/xRWill/snep-3), baseado em BigLinux, Asterisk 20 e PHP 8. Preserva as funcionalidades principais do SNEP 3.06.2 e atualiza sua identidade visual e compatibilidade de execução.
 
-Conheça mais no site do Projeto: [SNEP](http://www.snep.com.br/)
+Este projeto deriva do SNEP/Opens Tecnologia. Créditos e licenças originais estão preservados em [LICENSE.md](LICENSE.md) e [LICENCA_BR.txt](LICENCA_BR.txt).
 
-# Construido de forma colaborativa #
+## Funcionalidades previstas
 
-O SNEP foi construído com a colaboração de diversos desenvolvedores e usuários. E conta com uma comunidade ativa, que além de realizar correções, são os criadores da evolução da plataforma.
+- Ramais e troncos SIP/IAX2
+- IVR, filas e painel de agentes
+- Billing, relatórios e gravações
+- Contatos, conferências, música de espera e voicemail via ODBC
+- Portabilidade numérica e callback
+- Português, inglês e espanhol
 
-# Um Ecossistema de Oportunidades #
+## Stack
 
-Escolha e foque no seu mercado de atuação, que o ecossistema faz o resto para você. 
-Além de um projeto de Software o SNEP se propõe à criar um ecossistema de negócios que possibilite a atuação de diferentes perfis de colaboradores: desenvolvedores, integradores , fabricantes e usuários.
+- Distribuição: BigLinux (perfil em `iso-profiles`)
+- Asterisk: 20.22.0 LTS
+- PHP: 8.x com zf1-future
+- Banco: MariaDB
+- Web: Apache httpd + mod_php
 
-# Como usar #
+## Instalação
 
-Para instalar e utilizar o SNEP você pode seguir este manual de instalação:
-http://www.snep.com.br/download/
+A instalação suportada será pela ISO publicada em Releases após o build e o gate openQA passarem. Consulte [o guia de instalação](docs/INSTALL_GUIDE.md).
 
-Para uma instalação manual a partir dos fontes, use esta documentação:
-[Instalação a partir dos fontes](http://wiki.opens.com.br/pages/viewpage.action?pageId=13631933)
+A ISO não embarca credenciais utilizáveis: o primeiro boot gera segredos únicos por instalação (MariaDB, AMI, ARI, DSN ODBC e senha do `admin`) e grava a senha inicial em `/root/matupbx-first-login.txt`. O modelo de segurança, as portas publicadas e a verificação estão em [docs/SECURITY.md](docs/SECURITY.md).
 
-# Como colaborar #
+A imagem é pré-lançamento. Antes de expor o painel fora da rede local, leia `docs/SECURITY.md` e revise o firewall (apenas a porta 80 é liberada, e só para faixas privadas).
 
-Para colaborar com o Projeto, seja bem vindo! 
+## Estrutura do código
 
-Existem diferentes formas, traduzindo, reportando, corrigindo e implementando.
+- `agi/`: scripts de integração com Asterisk
+- `modules/`: módulos da aplicação
+- `lib/`: bibliotecas do MatuPBX/SNEP e Zend Framework
+- `install/`: SQL, configuração do Asterisk, sons e configuração web
+- `css/`, `images/`, `lang/`: interface e traduções
+- `docs/`: documentação do projeto
 
-Veja aqui detalhes de como fazer isso:
-[Como enviar suas contribuições](http://wiki.opens.com.br/pages/viewpage.action?pageId=15041384)
+## Desenvolvimento
+
+- Traduções: `bin/*.po`; compile com `msgfmt -o lang/<idioma>.mo bin/<idioma>.po`.
+- Versão do código: `configs/snep_version`.
+- Configuração da aplicação: `includes/setup.conf`.
+- Testes disponíveis: `python -m unittest discover -s tests -v`.
+
+## Licença
+
+GPL-2.0 (licença original do SNEP; consulte `LICENSE.md`).

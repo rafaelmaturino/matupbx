@@ -1,0 +1,9 @@
+# MatuPBX - defence in depth for the document root.
+# The vhost config (/etc/httpd/conf/matupbx.conf) already denies the
+# installer and the shipped configuration; this keeps the same promise when
+# the app is dropped into another web server layout.
+Options -Indexes
+
+<FilesMatch "\.(sql|conf|ini|po|mo|log|bak|inc|sh|md|yml|yaml|json|lock|sample|dist)$">
+    Require all denied
+</FilesMatch>

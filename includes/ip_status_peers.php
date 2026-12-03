@@ -5,7 +5,7 @@
  *
  *  MatuPBX is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation, either version 3 of the License, or
+ *  the Free Software Foundation, either version 2 of the License, or
  *  (at your option) any later version.
  *
  *  MatuPBX is distributed in the hope that it will be useful,
@@ -19,7 +19,8 @@
 
 require_once "AsteriskInfo.php";
 require_once "functions.php";
-require_once "AMI.php";
+require_once dirname(__FILE__) . "/session-guard.php";
+require_once dirname(__FILE__) . "/AMI.php";
 
 // Connect to database
 $setup = parse_ini_file("setup.conf");
@@ -29,7 +30,12 @@ try {
     $conn = new PDO($res,$setup["db.username"],$setup["db.password"]);
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch(PDOException $e) {
-    echo 'ERROR: ' . $e->getMessage();
+    // Never echo driver errors (they include host, user and DSN details).
+    error_log('matupbx: database error in ' . basename(__FILE__) . ': ' . $e->getMessage());
+    http_response_code(500);
+    header('Content-Type: application/json');
+    echo json_encode(array('error' => 'database unavailable'));
+    exit;
 }
 
 

@@ -5,7 +5,7 @@
  *
  *  MatuPBX is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation, either version 3 of the License, or
+ *  the Free Software Foundation, either version 2 of the License, or
  *  (at your option) any later version.
  *
  *  MatuPBX is distributed in the hope that it will be useful,
@@ -138,11 +138,11 @@ class SoundFilesController extends Zend_Controller_Action {
                     if ($dados['gsm']) {
                         $fileNe = $path_sound  . '/' . $language . '/' . basename( $arq_dst, '.wav') . '.gsm';
 
-                        exec("sox " . $arq_tmp. " -r 8000 {". $fileNe . "}", $result);
+                        exec('sox ' . escapeshellarg($arq_tmp) . ' -r 8000 ' . escapeshellarg($fileNe), $result);
 
                         $originalName = basename($originalName, '.wav') . ".gsm";
                     } else {
-                        exec("sox " . $arq_tmp . " -r 8000 -c 1 -e signed-integer -b 16 " . $arq_dst, $result);
+                        exec('sox ' . escapeshellarg($arq_tmp) . ' -r 8000 -c 1 -e signed-integer -b 16 ' . escapeshellarg($arq_dst), $result);
                     }
                     if (!empty($result)) {
                         $this->view->error_message = $result;
@@ -225,15 +225,15 @@ class SoundFilesController extends Zend_Controller_Action {
                         $this->renderScript('error/sneperror.phtml');
 
                         // Create backup
-                        exec("cp " . $arq_dst   . " " . $arq_bkp,$result);
+                        exec('cp ' . escapeshellarg($arq_dst) . ' ' . escapeshellarg($arq_bkp), $result);
 
                         // Move from tmp to dst and/or Convert to GSM
                         if ($gsmConvert) {
                             $fileNe = $path_sound . '/' . $language . '/' . basename( $arq_dst, '.wav') . '.gsm';
-                            exec("sox " . $arq_tmp. " -r 8000 {". $fileNe . "}", $result);
+                            exec('sox ' . escapeshellarg($arq_tmp) . ' -r 8000 ' . escapeshellarg($fileNe), $result);
                             $originalName = basename($originalName, '.wav') . ".gsm";
                         } else {
-                            exec("sox " . $arq_tmp . " -r 8000 -c 1 -e signed-integer -b 16 " . $arq_dst, $result);
+                            exec('sox ' . escapeshellarg($arq_tmp) . ' -r 8000 -c 1 -e signed-integer -b 16 ' . escapeshellarg($arq_dst), $result);
                         }
 
                         if (!empty($result)) {
@@ -285,7 +285,7 @@ class SoundFilesController extends Zend_Controller_Action {
                     try {
                         //audit
                         Snep_Audit_Manager::SaveLog("Deleted", 'sounds', $id, $this->view->translate("Sound") . " {$id} " . $result['fullpath']);
-                        exec("rm -f {$result['fullpath']} ");
+                        exec('rm -f ' . escapeshellarg($result['fullpath']));
 
                     } catch (Exception $e) {
                         throw new ErrorException($this->view->translate("Unable to remove file"));
@@ -314,7 +314,7 @@ class SoundFilesController extends Zend_Controller_Action {
 
             if ($result['fullpath'] && $result['backuppath']) {
                 try {
-                    exec("mv {$result['backuppath']}  {$result['fullpath']} ");
+                    exec('mv ' . escapeshellarg($result['backuppath']) . ' ' . escapeshellarg($result['fullpath']));
                 } catch (Exception $e) {
                     throw new ErrorException($this->view->translate("Unable to restore file"));
                 }

@@ -74,7 +74,10 @@ dir_rev_bkp=/home/rev_bkp
 # Usuario do banco de dados
 user=snep
 # Senha do banco de dados
-passwd_user=sneppass
+# Leitura de /var/www/html/matupbx/includes/setup.conf: a ISO gera uma
+# senha aleatoria por instalacao (ver docs/SECURITY.md).
+passwd_user=$(sed -n 's/^db\.password[[:space:]]*=[[:space:]]*"\{0,1\}\([^"\]*\)"\{0,1\}$/\1/p' \
+    "${MATUPBX_SETUP_CONF:-/var/www/html/matupbx/includes/setup.conf}" 2>/dev/null)
 # Quantidade de backups armazenados
 NUM_BKP=5
 

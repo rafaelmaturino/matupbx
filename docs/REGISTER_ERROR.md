@@ -12,7 +12,7 @@ Obtendo suas chaves e credenciais:
 
 - Obtendo seu SNEP UUID
 ```
-mysql -usnep -psneppass snep -e "select uuid from itc_register"
+mysql -e "select uuid from itc_register"
 ```
 
 - Com seu UUID, obtenha seu client_key e api_key na ITC API
@@ -63,11 +63,11 @@ Aqui você tem os objetos: **client_key** e **api_key** que você precisa.
 - Com seu UUID, CLIENT_KEY e API_KEY, salve as informações no banco de dados snep:
 
 ```
-mysql -u snep -psneppass snep -e "update itc_register set client_key='YOUR_CLIENT_KEY' and api_key='YOUR_API_KEY' and registered_itc='1';"
+mysql snep -e "update itc_register set client_key='YOUR_CLIENT_KEY' and api_key='YOUR_API_KEY' and registered_itc='1';"
 ```
 
 ```
-mysql -usnep -psneppass snep -e "insert into itc_consumers (id_distro, id_service, name_service) values ('1', '1', 'intercomunexao');"
+mysql -e "insert into itc_consumers (id_distro, id_service, name_service) values ('1', '1', 'intercomunexao');"
 ```
 
 - Agora você precisa limpar o seu navegador "cookies e informações do site / plugins"

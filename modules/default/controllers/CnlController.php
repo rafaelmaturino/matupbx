@@ -4,7 +4,7 @@
  *
  *  MatuPBX is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation, either version 3 of the License, or
+ *  the Free Software Foundation, either version 2 of the License, or
  *  (at your option) any later version.
  *
  *  MatuPBX is distributed in the hope that it will be useful,
@@ -85,7 +85,7 @@ class CnlController extends Zend_Controller_Action {
             $file_name = str_replace("ZIP", "TXT",$_fileName) ;
             // Verify shell command
             if (`which unzip` && $_fileName != "") {  
-                exec("unzip {$_fileName} -d /tmp");   
+                exec('unzip ' . escapeshellarg($_fileName) . ' -d /tmp');
                 $handle = fopen($file_name, "r") ;
 
                 if ($handle) {

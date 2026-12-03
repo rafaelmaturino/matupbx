@@ -21,7 +21,10 @@ then
 	fi
 fi
 
-mysql -usnep -psneppass snep -B -e "select name,secret from peers"|grep -v "name\|admin" | while read name pass  
+SETUP_CONF="${MATUPBX_SETUP_CONF:-/var/www/html/matupbx/includes/setup.conf}"
+DB_USER=$(sed -n 's/^db\.username[[:space:]]*=[[:space:]]*"\{0,1\}\([^"\]*\)"\{0,1\}$/\1/p' "$SETUP_CONF")
+DB_PASS=$(sed -n 's/^db\.password[[:space:]]*=[[:space:]]*"\{0,1\}\([^"\]*\)"\{0,1\}$/\1/p' "$SETUP_CONF")
+mysql -u"${DB_USER:-snep}" -p"${DB_PASS}" snep -B -e "select name,secret from peers"|grep -v "name\|admin" | while read name pass  
 do 
 	echo -en "Adding: $name -> $pass -> $allow" 
 	echo -en "[${name}]

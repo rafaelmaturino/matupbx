@@ -74,28 +74,24 @@ if (isset($_SERVER['HTTP_AUTHORIZATION'])) {
           list($user,$passwd) = explode(':',base64_decode(substr($_SERVER['HTTP_AUTHORIZATION'], 6)));
 
 }else if (isset($_SERVER['PHP_AUTH_USER'])) {
-	$passwd = md5($_SERVER['PHP_AUTH_PW']);
+	$passwd = $_SERVER['PHP_AUTH_PW'];
 	$user = $_SERVER['PHP_AUTH_USER'];
 }
 
 if(($user && $passwd) || ($_GET['service'] == "Signup")){
   if($_GET["service"] != "Signup"){
-    $authAdapter = new Zend_Auth_Adapter_DbTable($db);
-    $authAdapter->setTableName('users');
-    $authAdapter->setIdentityColumn('name');
-    $authAdapter->setCredentialColumn('password');
-    $authAdapter->setIdentity($user);
-    $authAdapter->setCredential($passwd);
-
-    // Autentication
-    $auth = Zend_Auth::getInstance();
-    $result = $auth->authenticate($authAdapter);
-    switch ($result->getCode()) {
-         case Zend_Auth_Result::FAILURE_IDENTITY_NOT_FOUND:
-         case Zend_Auth_Result::FAILURE_CREDENTIAL_INVALID:
-               error("User or password invalid: {$user}:{$passwd}");
-               break;
-  	}
+    // Verify the password against the stored hash (bcrypt, or a legacy
+    // md5 upgraded on the spot). Never echo credentials in the response.
+    $row = $db->fetchRow($db->select()->from('users')->where('name = ?', $user));
+    if (!$row || !Snep_Password::verify($passwd, $row['password'])) {
+        error("User or password invalid");
+    }
+    if (Snep_Password::needsRehash($row['password'])) {
+        $db->update('users', array(
+            'password' => Snep_Password::hash($passwd),
+            'updated'  => date('Y-m-d H:i:s'),
+        ), $db->quoteInto('id = ?', (int) $row['id']));
+    }
   }
   require_once(dirname(__FILE__) . "/actions/SnepService.php");
 

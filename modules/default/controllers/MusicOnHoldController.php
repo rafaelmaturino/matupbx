@@ -5,7 +5,7 @@
  *
  *  MatuPBX is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation, either version 3 of the License, or
+ *  the Free Software Foundation, either version 2 of the License, or
  *  (at your option) any later version.
  *
  *  MatuPBX is distributed in the hope that it will be useful,
@@ -308,14 +308,14 @@ class MusicOnHoldController extends Zend_Controller_Action {
                 $arq_tmp = $class['directory'] . "/tmp/" . $originalName;
                 $arq_dst = $class['directory'] . "/" . $originalName;
 
-                exec("mv $uploadName $arq_tmp");
+                exec('mv ' . escapeshellarg($uploadName) . ' ' . escapeshellarg($arq_tmp));
 
                 if ($_POST['gsm']) {
                     $fileNe = basename($arq_dst, '.wav');
-                    exec("sox $arq_tmp -r 8000 {$fileNe}.gsm");
+                    exec('sox ' . escapeshellarg($arq_tmp) . ' -r 8000 ' . escapeshellarg($fileNe . '.gsm'));
                     $originalName = basename($originalName, '.wav') . ".gsm";
                 } else {
-                    exec("sox $arq_tmp -r 8000 -c 1 -e signed-integer -b 16 $arq_dst");
+                    exec('sox ' . escapeshellarg($arq_tmp) . ' -r 8000 -c 1 -e signed-integer -b 16 ' . escapeshellarg($arq_dst));
                 }
 
                 if (file_exists($arq_dst) || file_exists($fileNe)) {
@@ -392,9 +392,8 @@ class MusicOnHoldController extends Zend_Controller_Action {
             $file_remove = $base_dir . '/' . $dados['arquivo'] ;
             
             if (file_exists($file_remove)) {
-                exec("rm {$file_remove}");
+                exec('rm ' . escapeshellarg($file_remove));
             }
-            exec("rm {$file_remove} ");
 
             Snep_SoundFiles_Manager::remove($dados['arquivo'], $dados['secao']);
 

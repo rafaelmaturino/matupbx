@@ -69,7 +69,9 @@ INSERT INTO `sounds` VALUES ('a-m.wav','a-m','2015-08-21 16:12:57','AST','','pt_
 -- Default user admin
 --
 INSERT INTO profiles (name, created, updated) VALUES ('default',now(),now());
-INSERT INTO users (name, password,email,profile_id, created, updated) VALUES ('admin','0192023a7bbd73250516f069df18b500','suporte@opens.com.br',1,now(),now());
+-- The password hash is a placeholder: matupbx-provision.sh sets a random
+-- password on first boot and writes it to /root/matupbx-first-login.txt.
+INSERT INTO users (name, password,email,profile_id, created, updated) VALUES ('admin','!','suporte@opens.com.br',1,now(),now());
 
 --
 -- Default pickup group

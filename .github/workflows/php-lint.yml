@@ -1,0 +1,36 @@
+name: PHP compatibility
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Lint tracked PHP files
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' file; do
+            php -l "$file" >/dev/null || { echo "PHP syntax error: $file"; exit 1; }
+            ((count += 1))
+          done < <(git ls-files -z '*.php')
+          echo "PHP syntax OK for $count tracked files"
+
+      - name: Check release configuration
+        run: python -m unittest discover -s tests -v

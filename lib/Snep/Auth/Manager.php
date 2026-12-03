@@ -114,10 +114,10 @@ class Snep_Auth_Manager {
 
         $db = Zend_Registry::get('db');
 
-        $update_data = array('password' => md5($data['password']),
+        $update_data = array('password' => Snep_Password::hash($data['password']),
             'updated' => date('Y-m-d H:i:s'));
 
-        $db->update("users", $update_data, "name = '{$data['user']}'");
+        $db->update("users", $update_data, $db->quoteInto('name = ?', $data['user']));
     }
 
     /**

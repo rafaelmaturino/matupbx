@@ -5,7 +5,7 @@
  *
  *  MatuPBX is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation, either version 3 of the License, or
+ *  the Free Software Foundation, either version 2 of the License, or
  *  (at your option) any later version.
  *
  *  MatuPBX is distributed in the hope that it will be useful,
@@ -159,8 +159,10 @@ class UsersController extends Zend_Controller_Action {
 
             $dados['created'] = $user['created'];
 
-            if (strlen($dados['password']) != 32) {
-                $dados['password'] = md5($dados['password']);
+            // The form resubmits the stored hash when the password is not
+            // being changed; only hash actual new passwords.
+            if (!Snep_Password::isHashed($dados['password'])) {
+                $dados['password'] = Snep_Password::hash($dados['password']);
             }
 
             // if change profile, remove permissions

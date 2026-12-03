@@ -167,9 +167,9 @@ class Snep_SoundFiles_Manager {
 
         if (!file_exists($class['directory'])) {
 
-            exec("mkdir {$class['directory']}");
-            exec("mkdir {$class['directory']}/tmp");
-            exec("mkdir {$class['directory']}/backup");
+            exec('mkdir ' . escapeshellarg($class['directory']));
+            exec('mkdir ' . escapeshellarg($class['directory'] . '/tmp'));
+            exec('mkdir ' . escapeshellarg($class['directory'] . '/backup'));
 
             file_put_contents('/etc/asterisk/matupbx/snep-musiconhold.conf', $header . $body);
 
@@ -395,7 +395,7 @@ class Snep_SoundFiles_Manager {
             if ($classRemove['name'] == $item['name']) {
 
                 if (file_exists($classRemove['directory'])) {
-                    exec("rm -rf {$classRemove['directory']}");
+                    exec('rm -rf ' . escapeshellarg($classRemove['directory']));
                 }
                 unset($classes[$class]);
             }
