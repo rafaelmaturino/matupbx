@@ -1,5 +1,5 @@
 {
   "release": "https://github.com/rafaelmaturino/iso-profiles/releases/latest",
-  "status": "building",
-  "note": "ISO sendo gerada no GitHub Actions (edition=matupbx). Atualizar size/sha256/url após a release."
+  "status": "pre-release",
+  "note": "Release bloqueada até a validação openQA e o teste do primeiro boot em imagem instalada (credenciais únicas, serviços e reinício). Não publicar em produção."
 }

@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MatuPBX — PBX web com Asterisk 20 LTS e BigLinux</title>
-  <meta name="description" content="MatuPBX: sistema PBX (telefonia IP) baseado no SNEP 3, com Asterisk 20 LTS, PHP 8 e ISO BigLinux pronta para instalar. Ramais, IVR, filas, billing e mais.">
+  <meta name="description" content="MatuPBX: PBX web baseado no SNEP 3, com Asterisk 20 LTS e PHP 8. A ISO BigLinux está em validação antes da primeira release pública.">
   <link rel="icon" type="image/png" href="assets/logo-128.png">
   <link rel="stylesheet" href="style.css">
   <meta property="og:title" content="MatuPBX — PBX web com Asterisk 20 LTS">
-  <meta property="og:description" content="Todas as funcionalidades do SNEP 3 em uma distribuição BigLinux com Asterisk 20 LTS e interface PHP 8.">
+  <meta property="og:description" content="A ISO BigLinux do MatuPBX está em validação antes da primeira release pública.">
   <meta property="og:image" content="assets/logo.png">
   <meta property="og:type" content="website">
 </head>
@@ -36,7 +36,7 @@
     <div class="container hero-inner">
       <img class="hero-logo" src="assets/logo.png" alt="Logo MatuPBX" width="140" height="51">
       <h1>MatuPBX</h1>
-      <p class="tagline">Sistema <strong>PBX web</strong> completo — fork livre do <strong>SNEP 3</strong> com todas as funcionalidades, <strong>Asterisk 20 LTS</strong>, PHP 8 e uma ISO <strong>BigLinux</strong> pronta para instalar.</p>
+      <p class="tagline">PBX web baseado no <strong>SNEP 3</strong>, com Asterisk 20 LTS e PHP 8. A ISO BigLinux está em validação antes da primeira release pública.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#download">Baixar ISO</a>
         <a class="btn btn-ghost" href="https://github.com/rafaelmaturino/matupbx" target="_blank" rel="noopener">Ver no GitHub</a>
@@ -117,7 +117,7 @@
   <section class="section" id="download">
     <div class="container narrow">
       <h2>Download</h2>
-      <p class="section-lead">A ISO é publicada como release no GitHub. Grave em um pendrive (Rufus, BalenaEtcher ou <code>dd</code>) e inicialize no modo Live ou instale.</p>
+      <p class="section-lead">A ISO só será considerada pronta após o build e o gate openQA. Não use imagens pré-lançamento em produção.</p>
 
       <div class="download-card">
         <div class="download-info">
@@ -125,8 +125,8 @@
           <ul class="meta-list">
             <li><strong>Edição:</strong> <code>matupbx</code> (BigLinux + stack telefônica)</li>
             <li><strong>Asterisk:</strong> 20.22.0 LTS + ODBC + banco pré-assado</li>
-            <li><strong>Credenciais live:</strong> <code>matupbx</code> / <code>matupbx</code></li>
-            <li><strong>Após instalar:</strong> <code>http://ip/matupbx</code> — <code>admin</code> / <code>admin123</code></li>
+            <li><strong>Status:</strong> pré-lançamento; aguarde a release validada</li>
+            <li><strong>Acesso:</strong> utilize apenas após a release validada; o primeiro boot gera credenciais únicas (veja <code>/var/lib/matupbx/first-login.txt</code>)</li>
             <li><strong>Tamanho / SHA-256:</strong> <span id="iso-size">—</span> · <code id="iso-sha">—</code></li>
           </ul>
         </div>
@@ -154,11 +154,11 @@
       <ol class="steps">
         <li><strong>Baixe a ISO</strong> da release e grave em um pendrive de 8 GB ou maior.</li>
         <li><strong>Boote pelo pendrive</strong> (UEFI ou Live) e use o sistema antes de instalar.</li>
-        <li><strong>Instale</strong> pelo instalador do BigLinux — a stack (Apache, MariaDB, Asterisk) já vem configurada.</li>
-        <li><strong>Acesse a interface</strong> em <code>http://ip-do-servidor/matupbx</code> com <code>admin</code> / <code>admin123</code>.</li>
+        <li><strong>Instale</strong> pelo instalador do BigLinux. Use apenas uma imagem publicada após passar pelos testes de release.</li>
+        <li><strong>Credenciais:</strong> não conecte imagens de pré-lançamento a redes não confiáveis; o primeiro boot gera uma senha única para o <code>admin</code>, mas valide em rede isolada antes de usar em produção.</li>
       </ol>
       <div class="note">
-        <strong>Requisitos mínimos:</strong> 64-bit, 2 GB de RAM (4 GB recomendados), 20 GB de disco e rede. A ISO inclui Asterisk 20 LTS compilado com ODBC e o banco MatuPBX/SNEP inicializado.
+        <strong>Requisitos previstos:</strong> 64-bit, 4 GB de RAM recomendados, 20 GB de disco e rede. Requisitos finais dependem da validação da ISO.
       </div>
     </div>
   </section>
