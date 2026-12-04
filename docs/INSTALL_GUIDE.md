@@ -4,7 +4,7 @@
 
 A instalação recomendada é pela ISO publicada na página de releases do repositório `iso-profiles`. Não use o procedimento legado do SNEP para instalar manualmente: ele descreve Debian 8, PHP 5 e Asterisk 13, que não correspondem ao MatuPBX.
 
-A imagem deve ser considerada pré-lançamento até que uma release passe pelo build e pelo gate de testes openQA. As imagens atuais ainda usam credenciais padrão compartilhadas. Não exponha o servidor a redes não confiáveis nem use em produção até que o provisionamento de credenciais únicas por instalação esteja implementado.
+A imagem deve ser considerada pré-lançamento até que uma release passe pelo build e pelo gate de testes openQA. O provisionamento de credenciais únicas por instalação está implementado no primeiro boot (veja `docs/SECURITY.md`), mas ainda precisa ser validado em uma ISO instalada e reiniciada antes de qualquer uso em produção. Enquanto não houver release validada, não exponha o servidor a redes não confiáveis.
 
 ## Requisitos previstos
 
@@ -32,8 +32,8 @@ A imagem deve ser considerada pré-lançamento até que uma release passe pelo b
 
 A release não está pronta para produção até todos estes pontos serem verificados:
 
-- Credenciais administrativas únicas por instalação e troca obrigatória no primeiro acesso.
-- Senhas padrão do usuário Live e do banco removidas ou rotacionadas por instalação.
+- Credenciais administrativas únicas por instalação geradas e verificadas no primeiro boot; senha inicial em `/var/lib/matupbx/first-login.txt` e troca no primeiro acesso.
+- Senhas padrão do usuário Live e do banco removidas ou rotacionadas por instalação (validar em imagem instalada, não só na ISO).
 - Acesso administrativo protegido por TLS e restrito à LAN/VPN; não publicar o painel HTTP diretamente na Internet.
 - Inicialização após instalação e após reinicialização sem intervenção manual.
 - Apache/PHP, MariaDB e Asterisk ativos; conexão ODBC de voicemail funcional.

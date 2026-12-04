@@ -36,7 +36,13 @@ No primeiro boot, `/opt/matupbx/matupbx-provision.sh`:
 3. grava os segredos em `manager.conf`, `ari.conf`, `res_odbc.conf`,
    `/etc/odbc.ini` e `includes/setup.conf` (este último `root:asterisk 0660`);
 4. habilita o firewall e escreve a senha inicial do `admin` em
-   `/root/matupbx-first-login.txt` (modo 600).
+   `/var/lib/matupbx/first-login.txt` (root, modo 600).
+
+O `matupbx-provision.service` roda com `ProtectSystem=full` e `ProtectHome=true`;
+por isso o unit declara `ReadWritePaths=` apenas para os caminhos que o script
+realmente altera (`/etc/matupbx`, `/etc/asterisk`, `/etc/odbc.ini` e as regras
+do `ufw`). O arquivo de primeiro acesso fica em `/var/lib/matupbx` para não
+depender de `/root`.
 
 `matupbx-init.service` (executado depois, quando o schema existe) grava o
 `password_hash()` do `admin` e reaplica as credenciais/grants do `snep` caso

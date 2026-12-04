@@ -40,7 +40,7 @@ Todas as funcionalidades do SNEP 3.06.2, incluindo:
 
 A instalação suportada é pela ISO do MatuPBX publicada após o build e o gate openQA passarem. Consulte [o guia de instalação](docs/INSTALL_GUIDE.md).
 
-A ISO não embarca credenciais utilizáveis: o primeiro boot gera segredos únicos por instalação (MariaDB, AMI, ARI, DSN ODBC e senha do `admin`) e grava a senha inicial em `/root/matupbx-first-login.txt`. O modelo de segurança, as portas publicadas e a verificação estão em [docs/SECURITY.md](docs/SECURITY.md).
+A ISO não embarca credenciais utilizáveis: o primeiro boot gera segredos únicos por instalação (MariaDB, AMI, ARI, DSN ODBC e senha do `admin`) e grava a senha inicial em `/var/lib/matupbx/first-login.txt` (root, modo 600). O modelo de segurança, as portas publicadas e a verificação estão em [docs/SECURITY.md](docs/SECURITY.md).
 
 A imagem é pré-lançamento. Antes de expor o painel fora da rede local, leia `docs/SECURITY.md` e revise o firewall (apenas a porta 80 é liberada, e só para faixas privadas).
 

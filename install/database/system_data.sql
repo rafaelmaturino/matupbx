@@ -70,7 +70,7 @@ INSERT INTO `sounds` VALUES ('a-m.wav','a-m','2015-08-21 16:12:57','AST','','pt_
 --
 INSERT INTO profiles (name, created, updated) VALUES ('default',now(),now());
 -- The password hash is a placeholder: matupbx-provision.sh sets a random
--- password on first boot and writes it to /root/matupbx-first-login.txt.
+-- password on first boot and writes it to /var/lib/matupbx/first-login.txt.
 INSERT INTO users (name, password,email,profile_id, created, updated) VALUES ('admin','!','suporte@opens.com.br',1,now(),now());
 
 --
