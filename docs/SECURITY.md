@@ -38,11 +38,11 @@ No primeiro boot, `/opt/matupbx/matupbx-provision.sh`:
 4. habilita o firewall e escreve a senha inicial do `admin` em
    `/var/lib/matupbx/first-login.txt` (root, modo 600).
 
-O `matupbx-provision.service` roda com `ProtectSystem=full` e `ProtectHome=true`;
-por isso o unit declara `ReadWritePaths=` apenas para os caminhos que o script
-realmente altera (`/etc/matupbx`, `/etc/asterisk`, `/etc/odbc.ini` e as regras
-do `ufw`). O arquivo de primeiro acesso fica em `/var/lib/matupbx` para não
-depender de `/root`.
+O `matupbx-provision.service` roda com `ProtectSystem=yes` e `ProtectHome=true`.
+`ProtectSystem=full` tornava todo o `/etc` somente leitura e impedia o próprio
+provisionamento de gravar as configurações do Asterisk, do ODBC e do `ufw`;
+`yes` mantém `/usr` e `/boot` protegidos sem bloquear `/etc`. O arquivo de
+primeiro acesso fica em `/var/lib/matupbx` para não depender de `/root`.
 
 `matupbx-init.service` (executado depois, quando o schema existe) grava o
 `password_hash()` do `admin` e reaplica as credenciais/grants do `snep` caso
