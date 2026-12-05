@@ -11,7 +11,7 @@ class Snep_Request {
 	}
 
     // create the http context to prepare data to send the request
-    public function http_context($data,$method="POST"){
+    public static function http_context($data,$method="POST"){
         $jdata = json_encode($data);
 		if(isset($data['content-type'])){
 			$content_type = "Content-type: " . $data['content-type'];
@@ -52,7 +52,7 @@ class Snep_Request {
     }
 
     // Send the request to the aditional service
-    public function send_request($url,$ctx){
+    public static function send_request($url,$ctx){
         $raw_response = @file_get_contents($url,0,$ctx);
 				$headers = self::parseHeaders($http_response_header);
 				$response = array(
@@ -62,7 +62,7 @@ class Snep_Request {
         return $response;
     }
 
-		function parseHeaders( $headers )	{
+		public static function parseHeaders( $headers )	{
 		    $head = array();
 				if(count($headers) > 0){
 			    foreach( $headers as $k=>$v )

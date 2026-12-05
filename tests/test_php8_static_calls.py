@@ -39,6 +39,15 @@ class StaticCallTests(unittest.TestCase):
             ),
             "lib/Snep/Locale.php": ("setExtensionsLanguage",),
             "lib/Snep/Config.php": ("getConfiguration",),
+            "lib/Snep/Notifications.php": (
+                "getAll",
+                "getNoView",
+                "getNotification",
+                "setRead",
+                "addNotification",
+                "removeNotification",
+            ),
+            "lib/Snep/Request.php": ("http_context", "send_request", "parseHeaders"),
         }
         for relative, methods in sources.items():
             text = (APP_ROOT / relative).read_text(encoding="utf-8")
