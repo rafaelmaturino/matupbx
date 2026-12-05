@@ -65,7 +65,7 @@ class Snep_Acl extends Zend_Acl {
      * @param <string> $username
      * @return <array>
      */
-    public function getCaseSensitive($username) {
+    public static function getCaseSensitive($username) {
 
         $db = Zend_Registry::get('db');
 
