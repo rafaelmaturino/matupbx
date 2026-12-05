@@ -128,8 +128,12 @@ class Snep_Auth_Manager {
 
         $db = Zend_Registry::get('db');
 
-        $insert_data = array('uuid' => $uuid,
-            'created' => date('Y-m-d H:i:s'));
+        $insert_data = array(
+            'uuid' => $uuid,
+            'client_key' => '',
+            'api_key' => '',
+            'created' => date('Y-m-d H:i:s'),
+        );
 
         $db->insert('itc_register', $insert_data);
     }

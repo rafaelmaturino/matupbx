@@ -26,6 +26,14 @@ class StaticCallTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("Snep_Acl::getCaseSensitive", controller)
 
+    def test_adduuid_fills_the_not_null_columns(self):
+        manager = (APP_ROOT / "lib/Snep/Auth/Manager.php").read_text(encoding="utf-8")
+        body = manager.split("public static function adduuid", 1)[1].split("\n    }", 1)[0]
+        for column in ("uuid", "client_key", "api_key", "created"):
+            self.assertIn(f"'{column}' =>", body, (
+                f"itc_register.{column} is NOT NULL; the insert must supply it"
+            ))
+
     def test_login_path_helpers_are_static(self):
         sources = {
             "lib/Snep/Usuario.php": ("encrypt", "decrypt"),
