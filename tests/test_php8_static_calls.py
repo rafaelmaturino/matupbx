@@ -26,6 +26,28 @@ class StaticCallTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("Snep_Acl::getCaseSensitive", controller)
 
+    def test_login_path_helpers_are_static(self):
+        sources = {
+            "lib/Snep/Usuario.php": ("encrypt", "decrypt"),
+            "lib/Snep/Auth/Manager.php": (
+                "getUser",
+                "getPassword",
+                "sendEmail",
+                "addCode",
+                "getUpdatePass",
+                "adduuid",
+            ),
+            "lib/Snep/Locale.php": ("setExtensionsLanguage",),
+        }
+        for relative, methods in sources.items():
+            text = (APP_ROOT / relative).read_text(encoding="utf-8")
+            for method in methods:
+                self.assertRegex(
+                    text,
+                    rf"public\s+static\s+function\s+{method}\s*\(",
+                    f"{relative}: {method} is called statically by AuthController",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

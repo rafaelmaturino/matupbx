@@ -132,7 +132,7 @@ abstract class Snep_Usuario extends Snep_Channel {
     /**
      * Returns an encrypted & utf8-encoded
      */
-    public function encrypt($string, $encryption_key) {
+    public static function encrypt($string, $encryption_key) {
       $encrypt_method = "AES-256-CBC";
       $secret_key = $encryption_key;
       // hash
@@ -147,7 +147,7 @@ abstract class Snep_Usuario extends Snep_Channel {
     /**
      * Returns decrypted original string
      */
-    public function decrypt($string, $encryption_key) {
+    public static function decrypt($string, $encryption_key) {
         $encrypt_method = "AES-256-CBC";
         $secret_key = $encryption_key;
         // hash

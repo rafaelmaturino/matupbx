@@ -217,7 +217,7 @@ class Snep_Locale {
      *  Adjuste Asterisk GLOBAL variable for Language
      * @param <string> $lang - Language
      */
-    public function setExtensionsLanguage($lang) {
+    public static function setExtensionsLanguage($lang) {
         $config = "/etc/asterisk/extensions.conf";
         $config_tmp = $config . '.dpkg-new' ;
         $option='SNEP_LANGUAGE' ;
