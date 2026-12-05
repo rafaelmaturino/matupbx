@@ -38,6 +38,7 @@ class StaticCallTests(unittest.TestCase):
                 "adduuid",
             ),
             "lib/Snep/Locale.php": ("setExtensionsLanguage",),
+            "lib/Snep/Config.php": ("getConfiguration",),
         }
         for relative, methods in sources.items():
             text = (APP_ROOT / relative).read_text(encoding="utf-8")

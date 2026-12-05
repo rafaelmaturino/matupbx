@@ -83,7 +83,7 @@ abstract class Snep_Config {
      * @param <string> $key
      * @return <array> $configuration
      */
-    public function getConfiguration($module, $key) {
+    public static function getConfiguration($module, $key) {
 
         $db = Zend_registry::get('db');
 
