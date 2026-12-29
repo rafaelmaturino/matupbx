@@ -1,0 +1,1837 @@
+/*
+ * SNEP dark mode.
+ *
+ * Loaded LAST in the main layout (after bootstrap/snep/sb-admin-2) and after
+ * login.css in the login layout. Every rule is scoped under
+ * html[data-theme="dark"], so the light theme is completely untouched when
+ * the attribute is absent. The inline init script in the layouts sets
+ * data-theme before first paint (localStorage -> cookie -> system scheme).
+ * Toggle logic lives in includes/javascript/snep-dark.js.
+ * Accent (dark): white focus rings; buttons/menus use darker logo red #c81e1e.
+ */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: #16181d;
+}
+
+html[data-theme="dark"] body {
+  background-color: #16181d;
+  color: #e8eaed;
+}
+
+html[data-theme="dark"] #wrapper,
+html[data-theme="dark"] #page-wrapper {
+  background-color: #16181d;
+  border-left-color: #2e333b;
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6,
+html[data-theme="dark"] .h1,
+html[data-theme="dark"] .h2,
+html[data-theme="dark"] .h3,
+html[data-theme="dark"] .h4,
+html[data-theme="dark"] .h5,
+html[data-theme="dark"] .h6 {
+  color: #f2f3f5;
+}
+
+html[data-theme="dark"] a {
+  color: #f2f3f5;
+}
+html[data-theme="dark"] a:hover,
+html[data-theme="dark"] a:focus {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .text-muted { color: #a7adb5; }
+html[data-theme="dark"] hr { border-top-color: #343a42; }
+html[data-theme="dark"] small { color: inherit; }
+
+/* ---------- Top bar / sidebar (already dark; just harmonize) ---------- */
+html[data-theme="dark"] .navbar-default {
+  background-color: #1e2126;
+  border-color: #2e333b;
+}
+html[data-theme="dark"] .navbar-default .navbar-brand,
+html[data-theme="dark"] .navbar-top-links > li > a {
+  color: #d7dae0;
+}
+html[data-theme="dark"] .navbar-top-links > li > a:hover,
+html[data-theme="dark"] .navbar-top-links > li > a:focus,
+html[data-theme="dark"] .navbar-top-links > .open > a {
+  background-color: #2b3038;
+  color: #ffffff;
+}
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .navbar-default.sidebar {
+  background-color: #1e2126;
+  border-right-color: #2e333b;
+}
+html[data-theme="dark"] .sidebar ul li a.active {
+  background-color: #2b3038;
+  color: #ffffff;
+}
+html[data-theme="dark"] .nav-second-level,
+html[data-theme="dark"] .nav-third-level {
+  background-color: #1e2126;
+}
+
+/* ---------- Surfaces ---------- */
+html[data-theme="dark"] .panel {
+  background-color: #1e2126;
+  border-color: #343a42;
+  color: #e8eaed;
+}
+html[data-theme="dark"] .panel-heading {
+  background-color: #262b33 !important;
+  border-bottom-color: #343a42;
+  color: #f2f3f5;
+}
+html[data-theme="dark"] .panel-footer {
+  background-color: #262b33;
+  border-top-color: #343a42;
+}
+html[data-theme="dark"] .well {
+  background-color: #20242b;
+  border-color: #343a42;
+  color: #e8eaed;
+}
+html[data-theme="dark"] .list-group-item {
+  background-color: #1e2126;
+  border-color: #343a42;
+  color: #e8eaed;
+}
+html[data-theme="dark"] .list-group-item:hover {
+  background-color: #262b33;
+}
+html[data-theme="dark"] .thumbnail {
+  background-color: #1e2126;
+  border-color: #343a42;
+}
+html[data-theme="dark"] .page-header-snep,
+html[data-theme="dark"] .page-header {
+  background-color: #1e2126;
+  border-bottom-color: #343a42;
+  color: #f2f3f5;
+}
+html[data-theme="dark"] .breadcrumb {
+  background-color: #1e2126;
+  border-color: #343a42;
+  color: #a7adb5;
+}
+html[data-theme="dark"] .breadcrumb > li + li:before { color: #6b7280; }
+html[data-theme="dark"] .header,
+html[data-theme="dark"] .headerlogo,
+html[data-theme="dark"] .headerlogo:hover {
+  background-color: #1e2126;
+}
+html[data-theme="dark"] .content-body {
+  color: #e8eaed;
+}
+html[data-theme="dark"] fieldset { border-color: #343a42; }
+html[data-theme="dark"] legend { color: #f2f3f5; border-bottom-color: #343a42; }
+
+/* ---------- Dropdowns / menus / popovers / modals ---------- */
+html[data-theme="dark"] .dropdown-menu {
+  background-color: #262b33;
+  border-color: #3a414c;
+  color: #e8eaed;
+}
+html[data-theme="dark"] .dropdown-menu > li > a { color: #e8eaed; }
+html[data-theme="dark"] .dropdown-menu > li > a:hover,
+html[data-theme="dark"] .dropdown-menu > li > a:focus {
+  background-color: #323842;
+  color: #ffffff;
+}
+html[data-theme="dark"] .dropdown-menu .divider {
+  background-color: #343a42;
+}
+html[data-theme="dark"] .modal-content {
+  background-color: #1e2126;
+  border-color: #3a414c;
+  color: #e8eaed;
+}
+html[data-theme="dark"] .modal-header,
+html[data-theme="dark"] .modal-footer { border-color: #343a42; }
+html[data-theme="dark"] .popover { background-color: #262b33; border-color: #3a414c; }
+html[data-theme="dark"] .popover-title {
+  background-color: #323842;
+  border-bottom-color: #3a414c;
+  color: #f2f3f5;
+}
+html[data-theme="dark"] .tooltip-inner { background-color: #323842; color: #f2f3f5; }
+
+/* ---------- Tables (incl. DataTables) ---------- */
+html[data-theme="dark"] .table { color: #e8eaed; }
+html[data-theme="dark"] .table > thead > tr > th,
+html[data-theme="dark"] .table > tbody > tr > th,
+html[data-theme="dark"] .table > tfoot > tr > th,
+html[data-theme="dark"] .table > thead > tr > td,
+html[data-theme="dark"] .table > tbody > tr > td,
+html[data-theme="dark"] .table > tfoot > tr > td {
+  border-top-color: #343a42;
+}
+html[data-theme="dark"] .table > thead > tr > th {
+  border-bottom-color: #454d59;
+  background-color: #262b33;
+}
+html[data-theme="dark"] .table-striped > tbody > tr:nth-child(odd) > td,
+html[data-theme="dark"] .table-striped > tbody > tr:nth-child(odd) > th {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+html[data-theme="dark"] .table-hover > tbody > tr:hover > td,
+html[data-theme="dark"] .table-hover > tbody > tr:hover > th {
+  background-color: #2b3038;
+}
+html[data-theme="dark"] table.dataTable thead th,
+html[data-theme="dark"] table.dataTable thead td {
+  border-bottom-color: #454d59;
+}
+html[data-theme="dark"] .dataTables_wrapper .dataTables_length,
+html[data-theme="dark"] .dataTables_wrapper .dataTables_filter,
+html[data-theme="dark"] .dataTables_wrapper .dataTables_info,
+html[data-theme="dark"] .dataTables_wrapper .dataTables_paginate {
+  color: #a7adb5;
+}
+
+/* ---------- Forms ---------- */
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="password"],
+html[data-theme="dark"] input[type="email"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] input[type="search"],
+html[data-theme="dark"] input[type="tel"],
+html[data-theme="dark"] input[type="url"],
+html[data-theme="dark"] select.form-control,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #20242b;
+  border-color: #3a414c;
+  color: #e8eaed;
+}
+html[data-theme="dark"] .form-control:focus {
+  border-color: #ffffff;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,.4), 0 0 0 3px rgba(255,255,255,.28);
+}
+html[data-theme="dark"] .form-control::-webkit-input-placeholder { color: #7d8590; }
+html[data-theme="dark"] .form-control::-moz-placeholder { color: #7d8590; }
+html[data-theme="dark"] .form-control:-ms-input-placeholder { color: #7d8590; }
+html[data-theme="dark"] .form-control[disabled],
+html[data-theme="dark"] .form-control[readonly],
+html[data-theme="dark"] fieldset[disabled] .form-control {
+  background-color: #262b33;
+  color: #a7adb5;
+}
+html[data-theme="dark"] .input-group-addon {
+  background-color: #262b33;
+  border-color: #3a414c;
+  color: #d7dae0;
+}
+html[data-theme="dark"] .help-block { color: #a7adb5; }
+html[data-theme="dark"] label { color: #e8eaed; }
+html[data-theme="dark"] input[type="checkbox"],
+html[data-theme="dark"] input[type="radio"] { accent-color: #ffffff; }
+
+/* ---------- Buttons / pagination / tabs ---------- */
+html[data-theme="dark"] .btn-default {
+  background-color: #2b3038;
+  border-color: #454d59;
+  color: #e8eaed;
+}
+html[data-theme="dark"] .btn-default:hover,
+html[data-theme="dark"] .btn-default:focus {
+  background-color: #363d48;
+  border-color: #59626e;
+  color: #ffffff;
+}
+html[data-theme="dark"] .pagination > li > a,
+html[data-theme="dark"] .pagination > li > span {
+  background-color: #262b33;
+  border-color: #3a414c;
+  color: #f2f3f5;
+}
+html[data-theme="dark"] .pagination > li > a:hover,
+html[data-theme="dark"] .pagination > li > span:hover {
+  background-color: #323842;
+  color: #ffffff;
+}
+html[data-theme="dark"] .pagination > .disabled > span,
+html[data-theme="dark"] .pagination > .disabled > a {
+  background-color: #1e2126;
+  border-color: #343a42;
+  color: #6b7280;
+}
+html[data-theme="dark"] .nav-tabs { border-bottom-color: #343a42; }
+html[data-theme="dark"] .nav-tabs > li > a { color: #a7adb5; }
+html[data-theme="dark"] .nav-tabs > li > a:hover {
+  background-color: #262b33;
+  border-color: #343a42 #343a42 #343a42;
+  color: #ffffff;
+}
+html[data-theme="dark"] .nav-tabs > li.active > a,
+html[data-theme="dark"] .nav-tabs > li.active > a:hover,
+html[data-theme="dark"] .nav-tabs > li.active > a:focus {
+  background-color: #1e2126;
+  border-color: #343a42 #343a42 transparent;
+  color: #f2f3f5;
+}
+
+/* ---------- Alerts / misc ---------- */
+html[data-theme="dark"] .alert-danger { background-color: #3d2226; border-color: #6e2b33; color: #f3b3ba; }
+html[data-theme="dark"] .alert-success { background-color: #1e3325; border-color: #2f5d3e; color: #a9d8b7; }
+html[data-theme="dark"] .alert-info { background-color: #1d2f42; border-color: #2f5578; color: #a9ccef; }
+html[data-theme="dark"] .alert-warning { background-color: #38300f; border-color: #6b5b24; color: #ecd9a0; }
+html[data-theme="dark"] pre {
+  background-color: #15171c;
+  border-color: #343a42;
+  color: #e8eaed;
+}
+html[data-theme="dark"] code { background-color: #2b3038; color: #f0a35e; }
+html[data-theme="dark"] #statusbar_content,
+html[data-theme="dark"] #statusbar { color: #e8eaed; }
+html[data-theme="dark"] .badge-default { background-color: #454d59; }
+
+/* ---------- Theme toggle ---------- */
+.snep-theme-toggle:focus { outline: 2px solid #ffffff; outline-offset: 2px; }
+.snep-theme-toggle--login {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 1000;
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(30, 33, 38, 0.85);
+  color: #ffffff;
+  font-size: 18px;
+  text-decoration: none;
+}
+.snep-theme-toggle--login:hover { background: #2b3038; color: #ffffff; }
+
+/* ---------- Login page (login.css overrides) ---------- */
+html[data-theme="dark"] .head { background: #1e2126; }
+html[data-theme="dark"] .login-top,
+html[data-theme="dark"] .resp-tabs-container,
+html[data-theme="dark"] .sap_tabs { background-color: #1e2126; color: #e8eaed; }
+html[data-theme="dark"] .login input[type="text"],
+html[data-theme="dark"] .login input[type="password"] {
+  background-color: #20242b;
+  border-color: #3a414c;
+  color: #e8eaed;
+}
+html[data-theme="dark"] .submit input[type="submit"] { background: #20242b; }
+html[data-theme="dark"] .footer p { color: #a7adb5; }
+
+/* ---------- Ajustes finos (rodada 2) ---------- */
+/* Contraste um pouco maior nos textos secundários */
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .help-block,
+html[data-theme="dark"] .dataTables_wrapper .dataTables_length,
+html[data-theme="dark"] .dataTables_wrapper .dataTables_filter,
+html[data-theme="dark"] .dataTables_wrapper .dataTables_info,
+html[data-theme="dark"] .dataTables_wrapper .dataTables_paginate,
+html[data-theme="dark"] .breadcrumb { color: #b8bec7; }
+
+/* Scrollbars (webkit; demais navegadores usam color-scheme) */
+html[data-theme="dark"] ::-webkit-scrollbar { width: 12px; height: 12px; }
+html[data-theme="dark"] ::-webkit-scrollbar-track { background: #1e2126; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #3a414c;
+  border: 3px solid #1e2126;
+  border-radius: 8px;
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #59626e; }
+
+/* Date range picker (daterangepicker) */
+html[data-theme="dark"] .daterangepicker {
+  background-color: #262b33;
+  border-color: #3a414c;
+  color: #e8eaed;
+}
+html[data-theme="dark"] .daterangepicker:before,
+html[data-theme="dark"] .daterangepicker:after { border-bottom-color: #262b33; }
+html[data-theme="dark"] .daterangepicker td.off,
+html[data-theme="dark"] .daterangepicker td.off.in-range,
+html[data-theme="dark"] .daterangepicker td.off.start-date,
+html[data-theme="dark"] .daterangepicker td.off.end-date {
+  background-color: transparent;
+  color: #6b7280;
+}
+html[data-theme="dark"] .daterangepicker td.in-range {
+  background-color: #323842;
+  color: #f2f3f5;
+}
+html[data-theme="dark"] .daterangepicker .calendar th,
+html[data-theme="dark"] .daterangepicker .calendar-table th,
+html[data-theme="dark"] .daterangepicker .calendar-table td { color: #e8eaed; }
+html[data-theme="dark"] .daterangepicker select.monthselect,
+html[data-theme="dark"] .daterangepicker select.yearselect {
+  background-color: #20242b;
+  border-color: #3a414c;
+  color: #e8eaed;
+}
+
+/* jQuery UI datepicker (onde carregado) */
+html[data-theme="dark"] .ui-datepicker {
+  background-color: #262b33;
+  border-color: #3a414c;
+  color: #e8eaed;
+}
+html[data-theme="dark"] .ui-datepicker .ui-datepicker-header {
+  background-color: #323842;
+  border-color: #3a414c;
+  color: #f2f3f5;
+}
+html[data-theme="dark"] .ui-datepicker td a,
+html[data-theme="dark"] .ui-datepicker td span {
+  background-color: transparent;
+  border-color: transparent;
+  color: #d7dae0;
+}
+html[data-theme="dark"] .ui-datepicker td a:hover { background-color: #323842; }
+html[data-theme="dark"] .ui-datepicker td a.ui-state-highlight { background-color: #6b5b24; color: #fff; }
+html[data-theme="dark"] .ui-datepicker td a.ui-state-active { background-color: #ffffff; color: #16181d; }
+
+/* Morris charts */
+html[data-theme="dark"] .morris-hover {
+  background-color: #262b33;
+  border-color: #454d59;
+  color: #e8eaed;
+}
+html[data-theme="dark"] svg text { fill: #b8bec7; }
+html[data-theme="dark"] .morris-hover-row-label { color: #b8bec7; }
+
+/* Intro.js tour */
+html[data-theme="dark"] .introjs-tooltip {
+  background-color: #262b33;
+  border-color: #3a414c;
+  color: #e8eaed;
+  text-shadow: none;
+}
+html[data-theme="dark"] .introjs-button {
+  background-color: #2b3038;
+  border-color: #454d59;
+  color: #e8eaed;
+  text-shadow: none;
+}
+html[data-theme="dark"] .introjs-prevbutton { border-right-color: #454d59; }
+
+/* bootstrap-select / duallistbox */
+html[data-theme="dark"] .bootstrap-select .filter-option { color: #a7adb5; }
+html[data-theme="dark"] .bootstrap-select.btn-group .dropdown-toggle .caret { border-top-color: #d7dae0; }
+html[data-theme="dark"] .bootstrap-duallistbox-container .list-group .list-group-item { color: #e8eaed; }
+
+/* Footable */
+html[data-theme="dark"] .footable > tbody > tr > td { background-color: transparent; }
+html[data-theme="dark"] .footable-row-detail { background-color: #20242b; color: #e8eaed; }
+
+/* ---------- Rodada 3: fundos claros residuais (snep.css/bootstrap) ---------- */
+/* Barra superior: links tinham fundo #f8f9fb próprio (.navbar-top-links li a) */
+html[data-theme="dark"] .navbar-top-links li a,
+html[data-theme="dark"] .navbar-top-links .dropdown-menu li a {
+  background-color: transparent;
+}
+html[data-theme="dark"] .snep-navbar { background-color: #1e2126 !important; }
+html[data-theme="dark"] .navbar-brand { background-color: transparent; }
+html[data-theme="dark"] #snep-breadcrumb {
+  background-color: #1e2126;
+  border-bottom-color: #343a42;
+  color: #b8bec7;
+}
+
+/* Cabeçalhos dos widgets do Dashboard (#fff !important no tema claro) */
+html[data-theme="dark"] .snep-panel-dashboard-head,
+html[data-theme="dark"] .snep-panel-dashboard-edit {
+  background-color: #262b33 !important;
+  border-color: #343a42;
+  color: #f2f3f5 !important;
+}
+
+/* Botões de ícone claros */
+html[data-theme="dark"] .btn-down,
+html[data-theme="dark"] .btn-adddashboard {
+  background-color: #2b3038;
+  border-color: #454d59;
+}
+
+/* Grids de exemplo, gráfico demo e checkbox customizado */
+html[data-theme="dark"] .show-grid [class^="col-"] {
+  background-color: #262b33 !important;
+  border-color: #343a42;
+}
+html[data-theme="dark"] .demo-container {
+  background-color: #1e2126;
+  border-color: #343a42;
+}
+html[data-theme="dark"] .checkmark {
+  background-color: #20242b;
+  border-color: #454d59;
+}
+
+/* Linha do tempo */
+html[data-theme="dark"] .timeline:before { background-color: #343a42; }
+
+/* Pager e progresso (bootstrap) */
+html[data-theme="dark"] .pager > li > a,
+html[data-theme="dark"] .pager > li > span {
+  background-color: #262b33;
+  border-color: #3a414c;
+  color: #f2f3f5;
+}
+html[data-theme="dark"] .progress { background-color: #15171c; }
+
+/* Autocomplete jQuery UI (busca de contatos etc.) */
+html[data-theme="dark"] .ui-autocomplete,
+html[data-theme="dark"] .ui-menu {
+  background-color: #262b33;
+  border-color: #3a414c;
+}
+html[data-theme="dark"] .ui-menu .ui-menu-item a { color: #e8eaed; }
+html[data-theme="dark"] .ui-menu .ui-menu-item a.ui-state-hover,
+html[data-theme="dark"] .ui-menu .ui-menu-item a.ui-state-focus {
+  background-color: #323842;
+  border-color: #454d59;
+  color: #ffffff;
+}
+
+/* Dock de status (systemstatus injetado em #statusbar_content) */
+html[data-theme="dark"] #statusbar_content table td,
+html[data-theme="dark"] #statusbar_content table th {
+  border-color: #343a42;
+  color: #e8eaed;
+}
+html[data-theme="dark"] #statusbar_content .graphBar .bar { background-color: #323842; }
+html[data-theme="dark"] .snep-body-footer-buttons { border-top-color: #343a42; }
+
+/* ---------- Rodada 4: login (.login branco) e Rotas (route.css) ---------- */
+/* Login: coluna direita .login tinha fundo #fff próprio */
+html[data-theme="dark"] .login { background-color: #1e2126; }
+html[data-theme="dark"] .login label,
+html[data-theme="dark"] .login p,
+html[data-theme="dark"] .login h1,
+html[data-theme="dark"] .login h2,
+html[data-theme="dark"] .login span { color: #e8eaed; }
+
+/* Rotas: CSS da tela (route.css) carrega depois e tem fundos claros próprios.
+   Especificidade maior (html[data-theme] body ...) para vencer sempre. */
+html[data-theme="dark"] body .snep-route input[type="text"],
+html[data-theme="dark"] body .snep-route select#prio,
+html[data-theme="dark"] body .snep-route select#typeRule,
+html[data-theme="dark"] body .snep-route .campos,
+html[data-theme="dark"] body .campos {
+  background-color: #20242b;
+  border-color: #3a414c;
+  color: #e8eaed;
+}
+html[data-theme="dark"] body .line .input label {
+  background-color: #262b33;
+  border-color: #454d59;
+  color: #e8eaed;
+}
+html[data-theme="dark"] .hide_rules_enable {
+  background-color: #1d2f42 !important;
+  border-color: #2f5578 !important;
+  color: #a9ccef !important;
+}
+html[data-theme="dark"] .hide_rules_disable {
+  background-color: #262b33 !important;
+  border-color: #3a414c !important;
+  color: #a7adb5 !important;
+}
+
+/* Reforço geral: campos perdiam para CSS appendado pelas views depois do dark */
+html[data-theme="dark"] body input[type="text"],
+html[data-theme="dark"] body input[type="password"],
+html[data-theme="dark"] body input[type="email"],
+html[data-theme="dark"] body input[type="number"],
+html[data-theme="dark"] body input[type="search"],
+html[data-theme="dark"] body input[type="tel"],
+html[data-theme="dark"] body input[type="url"],
+html[data-theme="dark"] body select,
+html[data-theme="dark"] body textarea {
+  background-color: #20242b;
+  color: #e8eaed;
+  border-color: #3a414c;
+}
+
+/* Toggle on/off (bootstrap-toggle) e estados do btn-default */
+html[data-theme="dark"] .btn-default.active,
+html[data-theme="dark"] .btn-default:active,
+html[data-theme="dark"] .open > .dropdown-toggle.btn-default {
+  background-color: #323842;
+  border-color: #59626e;
+  color: #ffffff;
+}
+html[data-theme="dark"] .toggle-off.btn-default { background-color: #2b3038; color: #e8eaed; }
+html[data-theme="dark"] .toggle-handle.btn-default { background-color: #454d59; border-color: #59626e; }
+
+/* ---------- Rodada 5: stripe do Bootstrap pinta o <tr>, não o <td> ---------- */
+html[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) {
+  background-color: #20242b;
+}
+html[data-theme="dark"] .table-hover > tbody > tr:hover {
+  background-color: #2b3038;
+}
+html[data-theme="dark"] .table > tbody > tr.success > td,
+html[data-theme="dark"] .table > tbody > tr.success > th,
+html[data-theme="dark"] .table > tbody > tr > td.success,
+html[data-theme="dark"] .table > tbody > tr > th.success { background-color: #1e3325; }
+html[data-theme="dark"] .table > tbody > tr.info > td,
+html[data-theme="dark"] .table > tbody > tr.info > th,
+html[data-theme="dark"] .table > tbody > tr > td.info,
+html[data-theme="dark"] .table > tbody > tr > th.info { background-color: #1d2f42; }
+html[data-theme="dark"] .table > tbody > tr.warning > td,
+html[data-theme="dark"] .table > tbody > tr.warning > th,
+html[data-theme="dark"] .table > tbody > tr > td.warning,
+html[data-theme="dark"] .table > tbody > tr > th.warning { background-color: #38300f; }
+html[data-theme="dark"] .table > tbody > tr.danger > td,
+html[data-theme="dark"] .table > tbody > tr.danger > th,
+html[data-theme="dark"] .table > tbody > tr > td.danger,
+html[data-theme="dark"] .table > tbody > tr > th.danger { background-color: #3d2226; }
+html[data-theme="dark"] .table > tbody > tr.active > td,
+html[data-theme="dark"] .table > tbody > tr.active > th,
+html[data-theme="dark"] .table > tbody > tr > td.active,
+html[data-theme="dark"] .table > tbody > tr > th.active { background-color: #2b3038; }
+
+/* ---------- Rodada 6: tour Intro.js (helperLayer branco + botões gradient) ---------- */
+html[data-theme="dark"] .introjs-helperLayer {
+  background-color: rgba(22, 24, 29, 0.35);
+  border-color: #59626e;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.6);
+}
+html[data-theme="dark"] .introjs-button,
+html[data-theme="dark"] .introjs-button:hover,
+html[data-theme="dark"] .introjs-button:focus,
+html[data-theme="dark"] .introjs-button:active {
+  background-color: #2b3038;
+  background-image: none;
+  border-color: #454d59;
+  color: #e8eaed;
+  text-shadow: none;
+}
+html[data-theme="dark"] .introjs-button:hover { border-color: #f2f3f5; color: #ffffff; }
+html[data-theme="dark"] .introjs-skipbutton { color: #a7adb5; }
+
+/* ---------- Rodada 7: destaque branco no dark ---------- */
+/* No tema claro o foco do botão de tema continua azul (branco sumiria) */
+html:not([data-theme="dark"]) .snep-theme-toggle:focus {
+  outline: 2px solid #2f7de1;
+  outline-offset: 2px;
+}
+html[data-theme="dark"] .snep-theme-toggle:focus { outline-color: #ffffff; }
+
+/* ---------- MatuPBX branding ---------- */
+.navbar-header #snep-logo { height: 34px; width: auto; margin-top: 6px; }
+
+/* ---------- Rodada 8: destaque vermelho no dark ---------- */
+html[data-theme="dark"] .form-control:focus {
+  border-color: #c81e1e;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,.4), 0 0 0 3px rgba(200,30,30,.35);
+}
+html[data-theme="dark"] input[type="checkbox"],
+html[data-theme="dark"] input[type="radio"] { accent-color: #c81e1e; }
+html[data-theme="dark"] .snep-theme-toggle:focus { outline-color: #c81e1e; }
+html[data-theme="dark"] .ui-datepicker td a.ui-state-active {
+  background-color: #c81e1e; color: #ffffff;
+}
+html[data-theme="dark"] .introjs-button:hover { border-color: #c81e1e; }
+
+/* ---------- Rodada 9: login centralizado (sem painel laranja lateral) ---------- */
+/* Aplica nos dois temas: o card fica centralizado só com logo + campos. */
+.head {
+  width: min(92vw, 400px) !important;
+  margin: 12vh auto 0 !important;
+  overflow: hidden;
+}
+.logo { display: none !important; }
+.login {
+  width: 100% !important;
+  float: none !important;
+  box-sizing: border-box;
+  padding: 28px 28px 30px !important;
+}
+.login input[type="text"],
+.login input[type="password"] { width: 100%; box-sizing: border-box; }
+.login .submit input[type="submit"] { width: 100%; }
+@media (max-width: 480px) {
+  .head { margin-top: 8vh !important; }
+  .login { padding: 22px 20px 24px !important; }
+}
+
+/* ---------- Rodada 10: fundo uniforme da página de login ---------- */
+body { background: #26282c !important; }
+html[data-theme="dark"] body { background: #16181d !important; }
+body .head { box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+html:not([data-theme="dark"]) body .head { box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+
+/* ---------- Rodada 11: cantos arredondados ---------- */
+/* Card de login */
+.head { border-radius: 16px !important; overflow: hidden; }
+.head .login { border-radius: 16px; }
+
+/* Painel principal: cards, botões, campos e menus */
+.panel,
+.panel-heading,
+.well,
+.modal-content,
+.dropdown-menu,
+.tooltip-inner,
+.popover { border-radius: 12px; }
+.panel-heading { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+.btn,
+.form-control,
+select.form-control,
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="search"],
+input[type="tel"],
+textarea { border-radius: 10px; }
+.badge,
+.label { border-radius: 999px; }
+.pagination > li:first-child > a,
+.pagination > li:first-child > span { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+.pagination > li:last-child > a,
+.pagination > li:last-child > span { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+.table { border-radius: 12px; }
+
+/* ---------- MatuPBX logo por tema ---------- */
+/* Claro: "Matu" preto (versão matu-logo-light.png). Escuro: "Matu" branco. */
+.login img[src*="matu-logo.png"] { content: url("/snep/images/matu-logo-light.png"); }
+#snep-logo { content: url("/snep/images/matu-main-logo-light.png"); }
+html[data-theme="dark"] .login img[src*="matu-logo.png"] { content: url("/snep/images/matu-logo.png"); }
+html[data-theme="dark"] #snep-logo { content: url("/snep/images/matu-main-logo.png"); }
+
+/* ---------- Rodada 12: vermelho também no tema claro ---------- */
+/* O snep-dark.css é carregado por ÚLTIMO nos layouts (light e dark), então
+   estes overrides vencem os laranjas de snep.css/login.css nos dois temas.
+   Tons claros do laranja (#f6934f/#f47f4a/#fd926d) viram tons claros do
+   vermelho para manter as variações hover/active. */
+html:not([data-theme="dark"]) .btn-add,
+html:not([data-theme="dark"]) .btn-add:hover,
+html:not([data-theme="dark"]) .btn-add:focus,
+html:not([data-theme="dark"]) .btn-add:active,
+html:not([data-theme="dark"]) .open > .dropdown-toggle.btn-add {
+  background-color: #c81e1e;
+  border-color: #b91c1c;
+}
+html:not([data-theme="dark"]) .btn-add .badge { color: #c81e1e; }
+html:not([data-theme="dark"]) .btn-edit { background-color: #f59e0b; border-color: #d97706; }
+html:not([data-theme="dark"]) .btn-edit .badge { color: #f59e0b; }
+html:not([data-theme="dark"]) .snep-panel-dashboard-head,
+html:not([data-theme="dark"]) .snep-panel-dashboard-edit { color: #c81e1e !important; }
+html:not([data-theme="dark"]) .glyphicon-download { color: #c81e1e; }
+html:not([data-theme="dark"]) a.dash:hover { color: #c81e1e; }
+html:not([data-theme="dark"]) a.sn-dash-add { color: #c81e1e; }
+html:not([data-theme="dark"]) .sidebar ul li a.active { background-color: #c81e1e; }
+html:not([data-theme="dark"]) .nav > li > a:hover,
+html:not([data-theme="dark"]) .nav > li > a:focus { background-color: #fee2e2; }
+html:not([data-theme="dark"]) .submit input[type="submit"] {
+  color: #c81e1e; border-color: #c81e1e; background: #ffffff;
+}
+html:not([data-theme="dark"]) .submit input[type="submit"]:hover {
+  background: #c81e1e; color: #ffffff;
+}
+html:not([data-theme="dark"]) .resp-tab-active { color: #c81e1e; }
+html:not([data-theme="dark"]) .tab_box { background: #fca5a5; }
+html:not([data-theme="dark"]) .logo { background: #c81e1e; }
+html:not([data-theme="dark"]) .sky-form .state-success input,
+html:not([data-theme="dark"]) .sky-form .state-success select,
+html:not([data-theme="dark"]) .sky-form .state-success textarea { border-color: #c81e1e; }
+html:not([data-theme="dark"]) li#default_routing.active>a,
+html:not([data-theme="dark"]) li#default_status.active>a,
+html:not([data-theme="dark"]) li#default_configs.active>a,
+html:not([data-theme="dark"]) li#default_index.active>a,
+html:not([data-theme="dark"]) .nav>li>a:focus,
+html:not([data-theme="dark"]) .nav>li>a:hover,
+html:not([data-theme="dark"]) .nav .open>a,
+html:not([data-theme="dark"]) .nav .open>a:focus,
+html:not([data-theme="dark"]) .nav .open>a:hover,
+html:not([data-theme="dark"]) .header_table_info,
+html:not([data-theme="dark"]) .snep-table-linkskhomp>thead>tr {
+  background-color: #c81e1e;
+}
+html:not([data-theme="dark"]) .panel-orange .panel-heading,
+html:not([data-theme="dark"]) .panel-add>.panel-heading {
+  background-color: #c81e1e;
+  border-color: #c81e1e;
+}
+html:not([data-theme="dark"]) .container-check input:checked ~ .checkmark { background-color: #c81e1e; }
+html:not([data-theme="dark"]) .snep-panel-dashboard-head .fa,
+html:not([data-theme="dark"]) .snep-panel-dashboard-edit .fa { color: #c81e1e; }
+
+/* ---------- Rodada 13: item ativo do menu lateral (default_manage/reports) ---------- */
+html:not([data-theme="dark"]) li#default_manage.active > a,
+html:not([data-theme="dark"]) li#default_reports.active > a,
+html:not([data-theme="dark"]) li#default_routing.active > a,
+html:not([data-theme="dark"]) li#default_status.active > a,
+html:not([data-theme="dark"]) li#default_configs.active > a,
+html:not([data-theme="dark"]) li#default_index.active > a {
+  background-color: #c81e1e !important;
+  color: #fff;
+}
+
+/* ---------- Rodada 14: hover/active do menu lateral inteiro ---------- */
+#sidebar-area .nav > li > a:hover,
+#sidebar-area .nav > li > a:focus,
+#sidebar-area .nav > li:hover,
+#sidebar-area .nav > li:focus,
+#sidebar-area .nav > li.active,
+.sidebar .nav-second-level li a:hover,
+.sidebar .nav-third-level li a:hover,
+.sidebar .nav-second-level li a:focus,
+.sidebar .nav-third-level li a:focus {
+  background-color: #c81e1e !important;
+  color: #ffffff !important;
+}
+#sidebar li.active > a,
+#sidebar li > a.active {
+  background-color: #c81e1e !important;
+  color: #ffffff !important;
+}
+
+/* ---------- Rodada 15: botões nos dois temas (sem laranja) ---------- */
+/* Vermelho escuro da logo MatuPBX: #c81e1e (hover #a31616) */
+.btn-add,
+.btn-add:hover,
+.btn-add:focus,
+.btn-add:active,
+.open > .dropdown-toggle.btn-add {
+  background-color: #c81e1e !important;
+  border-color: #a31616 !important;
+  color: #fff !important;
+}
+.btn-edit,
+.btn-edit:hover,
+.btn-edit:focus,
+.btn-edit:active,
+.open > .dropdown-toggle.btn-edit {
+  background-color: #c81e1e !important;
+  border-color: #a31616 !important;
+  color: #fff !important;
+}
+.btn-add .badge,
+.btn-edit .badge { color: #c81e1e; background-color: #fff; }
+html[data-theme="dark"] .btn-add .badge,
+html[data-theme="dark"] .btn-edit .badge { background-color: #262b33; color: #f2f3f5; }
+html:not([data-theme="dark"]) .btn-edit { background-color: #f59e0b; border-color: #d97706; }
+html:not([data-theme="dark"]) .btn-edit .badge { color: #f59e0b; }
+
+/* ---------- Rodada 16: vermelho mais escuro + coluna arredondada ---------- */
+/* Tom exato do "PBX" da logo: #c81e1e. Referência (mais escuro) #a31616. */
+.btn-add, .btn-edit,
+#sidebar-area .nav > li > a:hover,
+#sidebar-area .nav > li > a:focus,
+#sidebar-area .nav > li:hover,
+#sidebar-area .nav > li:focus,
+#sidebar-area .nav > li.active,
+.sidebar .nav-second-level li a:hover,
+.sidebar .nav-third-level li a:hover,
+.sidebar .nav-second-level li a:focus,
+.sidebar .nav-third-level li a:focus,
+#sidebar li.active > a,
+#sidebar li > a.active,
+html:not([data-theme="dark"]) li#default_manage.active > a,
+html:not([data-theme="dark"]) li#default_reports.active > a,
+html:not([data-theme="dark"]) li#default_routing.active > a,
+html:not([data-theme="dark"]) li#default_status.active > a,
+html:not([data-theme="dark"]) li#default_configs.active > a,
+html:not([data-theme="dark"]) li#default_index.active > a {
+  background-color: #a31616 !important;
+  border-color: #7f1d1d !important;
+}
+/* Coluna de abas (sidebar) arredondada */
+.sidebar {
+  border-radius: 0 18px 18px 0;
+  overflow: hidden;
+}
+.sidebar .nav > li:first-child > a { border-top-right-radius: 18px; }
+.sidebar .nav > li:last-child > a { border-bottom-right-radius: 18px; }
+#sidebar-area .nav > li > a { border-radius: 0 12px 12px 0; }
+/* Selo da empresa também removido via CSS (rede de segurança) */
+.navbar-header .badge.badge-danger { display: none !important; }
+
+/* ---------- Rodada 17: visual MatuPlay no MatuPBX (tokens adaptados) ---------- */
+/* Paleta do MatuPlay: bg #060913, painéis rgba(148,163,194,.07), blur.
+   Mantidos: vermelho da logo (#c81e1e) e foco branco aprovados. */
+html[data-theme="dark"] body {
+  background-color: #060913 !important;
+  background-image:
+    radial-gradient(1100px 620px at 12% -12%, rgba(220, 38, 38, 0.20), transparent 62%),
+    radial-gradient(900px 520px at 92% 4%, rgba(56, 189, 248, 0.10), transparent 58%),
+    radial-gradient(800px 700px at 50% 110%, rgba(200, 30, 30, 0.10), transparent 60%) !important;
+  background-attachment: fixed;
+}
+html[data-theme="dark"] #wrapper,
+html[data-theme="dark"] #page-wrapper { background-color: transparent; }
+
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .well,
+html[data-theme="dark"] .list-group-item {
+  background-color: rgba(148, 163, 194, 0.07);
+  border-color: rgba(148, 163, 194, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 14px;
+  box-shadow: 0 18px 48px -22px rgba(2, 6, 18, 0.85);
+}
+html[data-theme="dark"] .panel-heading {
+  background-color: rgba(148, 163, 194, 0.11) !important;
+  border-bottom-color: rgba(148, 163, 194, 0.16);
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+}
+html[data-theme="dark"] .navbar-default {
+  background-color: rgba(6, 9, 19, 0.78) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .sidebar {
+  background-color: rgba(10, 15, 31, 0.88) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-right-color: rgba(148, 163, 194, 0.14) !important;
+}
+html[data-theme="dark"] .btn-add,
+html[data-theme="dark"] .btn-edit {
+  background-image: linear-gradient(135deg, #e02424 0%, #c81e1e 45%, #991b1b 100%) !important;
+  border-color: rgba(255,255,255,0.12) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 30px -14px rgba(220, 38, 38, 0.55);
+  transition: transform 0.15s ease, filter 0.2s ease;
+}
+html[data-theme="dark"] .btn-add:hover,
+html[data-theme="dark"] .btn-edit:hover { transform: translateY(-1px); filter: brightness(1.07); }
+html[data-theme="dark"] .btn-add:active,
+html[data-theme="dark"] .btn-edit:active { transform: translateY(0); }
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="password"],
+html[data-theme="dark"] input[type="email"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] input[type="search"],
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: rgba(8, 12, 24, 0.72) !important;
+  border-color: rgba(148, 163, 194, 0.22) !important;
+  border-radius: 12px !important;
+}
+html[data-theme="dark"] .form-control:focus {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.14) !important;
+}
+html[data-theme="dark"] .table > thead > tr > th { background-color: rgba(148, 163, 194, 0.11); }
+html[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) { background-color: rgba(148, 163, 194, 0.05); }
+html[data-theme="dark"] .head {
+  background-color: rgba(14, 21, 43, 0.88) !important;
+  border: 1px solid rgba(148, 163, 194, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 18px !important;
+  box-shadow: 0 28px 70px -24px rgba(2, 6, 18, 0.9);
+}
+html[data-theme="dark"] .login { background-color: transparent !important; }
+
+/* ---------- Rodada 18: faixa do login + tabelas sem vão ---------- */
+/* A faixa vermelha era o glow do body (radial em 12% -12%) recortado pelo
+   overflow:hidden do card, sem espaço para respirar no topo da página. */
+html[data-theme="dark"] body {
+  background-image:
+    radial-gradient(900px 520px at 88% -8%, rgba(56, 189, 248, 0.10), transparent 58%),
+    radial-gradient(800px 700px at 50% 112%, rgba(200, 30, 30, 0.10), transparent 60%) !important;
+}
+html[data-theme="dark"] .head { overflow: visible; }
+.head { margin-top: 16vh !important; }
+html[data-theme="dark"] .login-top,
+html[data-theme="dark"] .resp-tabs-container,
+html[data-theme="dark"] .sap_tabs { background-color: transparent; }
+
+/* Tabelas: sem vão entre linhas no DataTables (fundo vem do wrapper) */
+html[data-theme="dark"] .table > tbody > tr > td,
+html[data-theme="dark"] .table > tbody > tr > th {
+  background-color: transparent;
+  border-top-color: rgba(148, 163, 194, 0.14);
+}
+html[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) {
+  background-color: rgba(148, 163, 194, 0.05);
+}
+html[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > td,
+html[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > th {
+  background-color: transparent;
+}
+html[data-theme="dark"] .dataTables_wrapper table { border-spacing: 0; }
+
+/* ---------- Rodada 19: DataTables sem vão (wrapper transparente) ---------- */
+html[data-theme="dark"] .dataTables_wrapper,
+html[data-theme="dark"] .dataTables_wrapper table.dataTable {
+  background-color: transparent !important;
+  border-spacing: 0 !important;
+}
+html[data-theme="dark"] table.dataTable { border-collapse: collapse !important; }
+html[data-theme="dark"] .table > tbody > tr { background-color: transparent; }
+html[data-theme="dark"] .table > tbody > tr.odd { background-color: rgba(148, 163, 194, 0.05); }
+html[data-theme="dark"] .table > tbody > tr.even { background-color: transparent; }
+
+/* ---------- Rodada 20: fundo na página toda + LOGIN vermelho escuro ---------- */
+/* O glow estava no body (altura do conteúdo) — a faixa terminava no meio.
+   No html com background-attachment:fixed ele cobre a viewport inteira. */
+html[data-theme="dark"] {
+  background-color: #060913 !important;
+  background-image:
+    radial-gradient(1100px 620px at 12% -12%, rgba(220, 38, 38, 0.16), transparent 62%),
+    radial-gradient(900px 520px at 92% 4%, rgba(56, 189, 248, 0.11), transparent 58%),
+    radial-gradient(900px 700px at 50% 112%, rgba(200, 30, 30, 0.10), transparent 62%) !important;
+  background-attachment: fixed !important;
+  background-repeat: no-repeat;
+}
+html[data-theme="dark"] body { background-image: none !important; background-color: transparent !important; }
+
+/* Botão LOGIN: vermelho escuro da logo nos dois temas */
+.submit input[type="submit"] {
+  background-color: #a31616 !important;
+  border-color: #7f1d1d !important;
+  color: #ffffff !important;
+}
+.submit input[type="submit"]:hover {
+  background-color: #c81e1e !important;
+  border-color: #a31616 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .submit input[type="submit"] { background-color: #a31616 !important; }
+
+/* ---------- Rodada 21: contorno preto + selecionado vinho ---------- */
+/* O contorno branco era o :focus visível dos itens do menu (navegador/Snep).
+   Preto no lugar, nos dois temas. */
+#sidebar-area .nav > li > a:focus,
+.sidebar .nav-second-level li a:focus,
+.sidebar .nav-third-level li a:focus,
+#sidebar li.active > a:focus,
+#sidebar li > a.active:focus,
+.snep-theme-toggle:focus { outline: 2px solid #000000 !important; outline-offset: -2px; }
+.sidebar a:focus { outline-color: #000000 !important; }
+
+/* Selecionado (página atual) em vinho escuro — diferente do hover (#a31616) */
+#sidebar li.active > a,
+#sidebar li > a.active,
+html:not([data-theme="dark"]) li#default_manage.active > a,
+html:not([data-theme="dark"]) li#default_reports.active > a,
+html:not([data-theme="dark"]) li#default_routing.active > a,
+html:not([data-theme="dark"]) li#default_status.active > a,
+html:not([data-theme="dark"]) li#default_configs.active > a,
+html:not([data-theme="dark"]) li#default_index.active > a {
+  background-color: #5f0f14 !important;
+  border-color: #450a0e !important;
+  color: #ffffff !important;
+}
+
+/* ---------- Rodada 22: ativo vence o hover ---------- */
+/* O hover (vermelho vivo) vinha depois e cobria o vinho do selecionado.
+   Com !important e maior especificidade, o estado ativo prevalece. */
+#sidebar li.active > a,
+#sidebar li > a.active,
+#sidebar li.active > a:hover,
+#sidebar li > a.active:hover,
+#sidebar .nav-second-level li.active > a,
+#sidebar .nav-second-level li > a.active,
+#sidebar .nav-second-level li.active > a:hover,
+#sidebar .nav-second-level li > a.active:hover,
+html:not([data-theme="dark"]) li#default_manage.active > a,
+html:not([data-theme="dark"]) li#default_reports.active > a,
+html:not([data-theme="dark"]) li#default_routing.active > a,
+html:not([data-theme="dark"]) li#default_status.active > a,
+html:not([data-theme="dark"]) li#default_configs.active > a,
+html:not([data-theme="dark"]) li#default_index.active > a,
+html:not([data-theme="dark"]) li#default_manage.active > a:hover,
+html:not([data-theme="dark"]) li#default_reports.active > a:hover,
+html:not([data-theme="dark"]) li#default_routing.active > a:hover,
+html:not([data-theme="dark"]) li#default_status.active > a:hover,
+html:not([data-theme="dark"]) li#default_configs.active > a:hover,
+html:not([data-theme="dark"]) li#default_index.active > a:hover {
+  background-color: #5f0f14 !important;
+  border-color: #450a0e !important;
+  color: #ffffff !important;
+}
+
+/* ---------- Rodada 23: pai aberto (metisMenu) também vinho ---------- */
+/* No mobile o item pai aberto recebe .open/.in do collapse e o hover
+   (toque) voltava a pintar de vermelho vivo. O pai ativo/aberto segue
+   selecionado em vinho; o hover só vale para itens não-ativos. */
+#sidebar li.active > a,
+#sidebar li.open > a,
+#sidebar li.active.open > a { background-color: #5f0f14 !important; color: #ffffff !important; }
+#sidebar-area .nav > li.active > a { background-color: #5f0f14 !important; color: #ffffff !important; }
+#sidebar-area .nav > li:not(.active) > a:hover,
+#sidebar-area .nav > li:not(.active) > a:focus,
+#sidebar-area .nav > li:not(.active):hover > a,
+#sidebar-area .nav > li:not(.active):focus > a { background-color: #a31616 !important; }
+#sidebar .nav-second-level li:not(.active) > a:hover,
+#sidebar .nav-second-level li:not(.active) > a:focus,
+#sidebar .nav-third-level li:not(.active) > a:hover,
+#sidebar .nav-third-level li:not(.active) > a:focus { background-color: #a31616 !important; }
+
+/* ---------- Rodada 24: menu lateral polido (sem vazamento nos cantos) ---------- */
+/* Causa dos quadradinhos: item arredondado (12px) sobre o fundo vermelho
+   do <li> pai, que vazava nos cantos. Fundo do pai transparente agora. */
+.sidebar .nav > li { background: transparent !important; }
+#sidebar-area .nav > li,
+#sidebar-area .nav > li > a { border-radius: 12px; }
+.sidebar .nav-second-level li a,
+.sidebar .nav-third-level li a { border-radius: 10px; }
+
+/* Respiro interno estilo MatuPlay (itens como "chips" destacados) */
+.sidebar .nav > li > a { margin: 4px 10px; padding: 11px 14px; }
+.sidebar .nav-second-level { padding: 2px 0 6px; }
+.sidebar .nav-second-level li a { margin: 2px 10px 2px 18px; padding: 9px 12px; }
+.sidebar .nav-third-level li a { margin: 2px 10px 2px 30px; }
+
+/* Indicador lateral do selecionado (em vez da faixa inteira) */
+#sidebar li.active > a,
+#sidebar li.open > a,
+#sidebar .nav-second-level li.active > a,
+#sidebar .nav-second-level li > a.active {
+  box-shadow: inset 4px 0 0 #c81e1e;
+}
+
+/* Ícones e setas */
+#sidebar .nav > li > a .fa { width: 22px; text-align: center; opacity: .92; }
+#sidebar .nav > li > a .fa.arrow { float: right; margin-top: 3px; opacity: .75; }
+.sidebar ul li a.active { color: #ffffff; }
+
+/* Overlay mobile consistente com o arredondamento */
+@media (max-width: 767px) {
+  body { background-color: #060913; }
+  html[data-theme="dark"] body { background-color: #060913 !important; }
+}
+
+/* ---------- Rodada 25: sem fundo no <li> (o vazamento vinha daí) ---------- */
+.sidebar .nav > li,
+.sidebar .nav > li:hover,
+.sidebar .nav > li:focus,
+.sidebar .nav > li.active,
+.sidebar .nav > li.open,
+#sidebar-area .nav > li,
+#sidebar-area .nav > li:hover,
+#sidebar-area .nav > li:focus,
+#sidebar-area .nav > li.active {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+#sidebar-area .nav > li > a { border-radius: 12px !important; }
+.sidebar .nav-second-level li,
+.sidebar .nav-third-level li { background: transparent !important; }
+
+/* ---------- Rodada 26: foco dos widgets do Dashboard ---------- */
+/* O retângulo branco era o outline padrão do navegador ao focar o widget.
+   Troca por anel arredondado suave (mesma linguagem do :focus dos campos). */
+*:focus { outline: none !important; }
+*:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85) !important;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+html:not([data-theme="dark"]) *:focus-visible {
+  outline-color: rgba(200, 30, 30, 0.75) !important;
+}
+.snep-panel-dashboard-head:focus,
+.snep-panel-dashboard-edit:focus,
+.panel:focus,
+.panel:focus-within {
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.55), 0 18px 48px -22px rgba(2,6,18,.85);
+  border-radius: 14px;
+}
+html:not([data-theme="dark"]) .panel:focus,
+html:not([data-theme="dark"]) .panel:focus-within {
+  box-shadow: 0 0 0 2px rgba(200,30,30,.45);
+}
+
+/* ---------- Rodada 27: efeito de selecionado nos widgets ---------- */
+/* Em vez do anel de foco: o card levanta, brilha e ganha faixa vermelha,
+   igual ao card selecionado/hover do MatuPlay (.card-hover/.card-glow). */
+.panel,
+.snep-panel-dashboard-head,
+.snep-panel-dashboard-edit {
+  transition: transform 0.18s ease, box-shadow 0.22s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.panel:hover,
+.snep-panel-dashboard-head:hover { transform: translateY(-2px); }
+.panel:focus-within,
+.panel.selected,
+.snep-panel-dashboard-head:focus,
+.snep-panel-dashboard-edit:focus {
+  transform: translateY(-3px) scale(1.015);
+  border-color: rgba(220, 38, 38, 0.65) !important;
+  box-shadow:
+    inset 4px 0 0 #c81e1e,
+    0 0 0 2px rgba(220, 38, 38, 0.45),
+    0 22px 48px -18px rgba(2, 6, 18, 0.9),
+    0 0 24px rgba(220, 38, 38, 0.18);
+}
+html:not([data-theme="dark"]) .panel:focus-within,
+html:not([data-theme="dark"]) .panel.selected {
+  border-color: rgba(200, 30, 30, 0.65) !important;
+  box-shadow:
+    inset 4px 0 0 #c81e1e,
+    0 0 0 2px rgba(200, 30, 30, 0.35),
+    0 18px 40px -18px rgba(0, 0, 0, 0.35);
+}
+/* Toque/clique marca como selecionado (classe via JS inline abaixo do CSS) */
+.panel.panel-selected {
+  transform: translateY(-3px) scale(1.015);
+  border-color: rgba(220, 38, 38, 0.8) !important;
+  box-shadow:
+    inset 4px 0 0 #c81e1e,
+    0 0 0 2px rgba(220, 38, 38, 0.55),
+    0 22px 48px -18px rgba(2, 6, 18, 0.9),
+    0 0 28px rgba(220, 38, 38, 0.22);
+}
+
+/* ---------- Rodada 28: rodapé do widget dentro do raio do card ---------- */
+/* A pontinha cinza era o canto inferior do .panel-footer (quadrado)
+   vazando para fora do card arredondado. Clipar o painel resolve. */
+.panel { overflow: hidden; }
+.panel > .panel-footer {
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+.snep-panel-dashboard .panel-footer { border-radius: 0 0 14px 14px; }
+.modal-content { overflow: hidden; }
+
+/* ---------- Rodada 29: bloco "Ações" da regra (agi_rules.css) ---------- */
+/* O agi_rules.css (carregado pela view, depois do dark) pinta #actions
+   de branco e #actions-config de cinza claro. Especificidade maior aqui
+   para vencer nos dois temas. */
+html body #actions {
+  background-color: rgba(8, 12, 24, 0.85);
+  border: 1px solid rgba(148, 163, 194, 0.22);
+  border-radius: 14px;
+}
+html[data-theme="dark"] body #actions {
+  background-color: rgba(8, 12, 24, 0.85);
+  border-color: rgba(148, 163, 194, 0.22);
+}
+html body #actions-config {
+  background-color: rgba(148, 163, 194, 0.08);
+  border: 1px solid rgba(148, 163, 194, 0.18) !important;
+  border-radius: 12px;
+  color: #e8eaed;
+}
+html body #actions th { color: #e8eaed; }
+html body #actions_list li {
+  background-color: rgba(148, 163, 194, 0.08);
+  border-color: rgba(148, 163, 194, 0.18);
+  color: #e8eaed;
+  border-radius: 10px;
+}
+html body #actions_list li:hover { background-color: rgba(220, 38, 38, 0.22); }
+html body #actions_list li.active { background-color: rgba(200, 30, 30, 0.38); }
+html body #actions-config td, html body #actions-config th { color: #e8eaed; border-bottom-color: rgba(148,163,194,.16); }
+html body #actions_toolbar { color: #e8eaed; border-color: rgba(148,163,194,.22); }
+html body #actions_toolbar button { background-color: #262b33; border-color: #3a414c; color: #e8eaed; }
+html:not([data-theme="dark"]) body #actions {
+  background-color: #ffffff;
+  border-color: #d7dae0;
+}
+html:not([data-theme="dark"]) body #actions-config {
+  background-color: #f8fafc;
+  border-color: #d7dae0 !important;
+  color: #333333;
+}
+html:not([data-theme="dark"]) body #actions th,
+html:not([data-theme="dark"]) body #actions-config td,
+html:not([data-theme="dark"]) body #actions-config th { color: #333333; }
+html:not([data-theme="dark"]) body #actions_list li { background-color: #ffffff; border-color: #d7dae0; color: #333333; }
+html:not([data-theme="dark"]) body #actions_list li:hover { background-color: #fee2e2; }
+html:not([data-theme="dark"]) body #actions_list li.active { background-color: #fecaca; }
+
+/* ---------- Rodada 30: datepicker do relatório escuro ---------- */
+/* O daterangepicker.css carrega depois do dark e pintava tudo de branco.
+   Escopado por body para vencer a ordem nos dois temas (dark aqui). */
+html[data-theme="dark"] body .daterangepicker {
+  background-color: #11141c !important;
+  border-color: rgba(148, 163, 194, 0.25) !important;
+  color: #eef2fb !important;
+  border-radius: 14px !important;
+  box-shadow: 0 28px 70px -24px rgba(2, 6, 18, 0.9) !important;
+}
+html[data-theme="dark"] body .daterangepicker:before,
+html[data-theme="dark"] body .daterangepicker:after { border-bottom-color: #11141c !important; }
+html[data-theme="dark"] body .daterangepicker .ranges { background-color: transparent !important; }
+html[data-theme="dark"] body .daterangepicker .ranges li {
+  color: #b3bfd6 !important; background: transparent !important; border-radius: 10px !important;
+}
+html[data-theme="dark"] body .daterangepicker .ranges li:hover { background: rgba(220,38,38,.18) !important; color: #fff !important; }
+html[data-theme="dark"] body .daterangepicker .ranges li.active {
+  background: #a31616 !important; color: #fff !important; border-color: #7f1d1d !important;
+}
+html[data-theme="dark"] body .daterangepicker .calendar-table,
+html[data-theme="dark"] body .daterangepicker .calendar-table table { background: transparent !important; }
+html[data-theme="dark"] body .daterangepicker .calendar th,
+html[data-theme="dark"] body .daterangepicker .calendar-table th,
+html[data-theme="dark"] body .daterangepicker .calendar-table td { color: #eef2fb !important; }
+html[data-theme="dark"] body .daterangepicker td.off,
+html[data-theme="dark"] body .daterangepicker td.off.in-range,
+html[data-theme="dark"] body .daterangepicker td.off.start-date,
+html[data-theme="dark"] body .daterangepicker td.off.end-date {
+  background-color: transparent !important; color: #5b6884 !important;
+}
+html[data-theme="dark"] body .daterangepicker td.in-range { background-color: rgba(220,38,38,.22) !important; color: #fff !important; }
+html[data-theme="dark"] body .daterangepicker td.active,
+html[data-theme="dark"] body .daterangepicker td.active:hover {
+  background-color: #a31616 !important; color: #fff !important;
+}
+html[data-theme="dark"] body .daterangepicker select.monthselect,
+html[data-theme="dark"] body .daterangepicker select.yearselect,
+html[data-theme="dark"] body .daterangepicker select.hourselect,
+html[data-theme="dark"] body .daterangepicker select.minuteselect,
+html[data-theme="dark"] body .daterangepicker select.secondselect,
+html[data-theme="dark"] body .daterangepicker select.ampmselect {
+  background-color: #0a0f1f !important; border-color: rgba(148,163,194,.3) !important; color: #eef2fb !important;
+}
+html[data-theme="dark"] body .daterangepicker .btn-primary {
+  background: #a31616 !important; border-color: #7f1d1d !important; color: #fff !important;
+}
+html[data-theme="dark"] body .daterangepicker .btn-default {
+  background: rgba(148,163,194,.12) !important; border-color: rgba(148,163,194,.3) !important; color: #eef2fb !important;
+}
+html[data-theme="dark"] body .daterangepicker .input-mini {
+  background-color: #0a0f1f !important; border-color: rgba(148,163,194,.3) !important; color: #eef2fb !important;
+}
+
+/* ---------- Rodada 31: link "Forgot password?" do login ---------- */
+.login_password {
+  display: inline-block;
+  margin-top: 10px;
+  color: #c81e1e;
+  font-size: 13px;
+  text-decoration: underline;
+}
+.login_password:hover { color: #a31616; }
+html[data-theme="dark"] .login_password { color: #f87171; }
+html[data-theme="dark"] .login_password:hover { color: #fca5a5; }
+
+/* ---------- Rodada 32: sem efeito de selecionado nos widgets ---------- */
+/* Remove elevação/escala/faixa/brilho ao focar/clicar; fica só o hover leve. */
+.panel:hover { transform: none !important; }
+.panel:focus-within,
+.panel.selected,
+.panel.panel-selected,
+.snep-panel-dashboard-head:focus,
+.snep-panel-dashboard-edit:focus {
+  transform: none !important;
+  border-color: rgba(148, 163, 194, 0.22) !important;
+  box-shadow: 0 18px 48px -22px rgba(2, 6, 18, 0.85) !important;
+}
+html:not([data-theme="dark"]) .panel:focus-within,
+html:not([data-theme="dark"]) .panel.selected,
+html:not([data-theme="dark"]) .panel.panel-selected {
+  transform: none !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,.12) !important;
+  border-color: #d7dae0 !important;
+}
+
+/* ---------- Rodada 33: Simulador legível no dark ---------- */
+/* O debugger.css (carregado pela view) pinta .torun de verde-claro chapado
+   e legenda com texto preto — ilegível sobre o fundo escuro. Aqui versões
+   escuras translúcidas, com texto claro e a cor só na faixa lateral. */
+html[data-theme="dark"] .rule.torun,
+html[data-theme="dark"] #legenda li.torun {
+  background-color: rgba(34, 197, 94, 0.14) !important;
+  border-color: rgba(34, 197, 94, 0.35) !important;
+  border-left: 10px solid #22c55e !important;
+  color: #dcfce7 !important;
+}
+html[data-theme="dark"] .rule.ignored,
+html[data-theme="dark"] #legenda li.ignored {
+  background-color: rgba(148, 163, 194, 0.08) !important;
+  border-color: rgba(148, 163, 194, 0.18) !important;
+  border-left: 10px solid #94a3b8 !important;
+  color: #aab4c4 !important;
+}
+html[data-theme="dark"] .rule.inactive,
+html[data-theme="dark"] #legenda li.inactive {
+  background-color: rgba(245, 158, 11, 0.13) !important;
+  border-color: rgba(245, 158, 11, 0.32) !important;
+  border-left: 10px solid #f59e0b !important;
+  color: #fde68a !important;
+}
+html[data-theme="dark"] .rule.outdated,
+html[data-theme="dark"] #legenda li.outdated {
+  background-color: rgba(244, 63, 94, 0.13) !important;
+  border-color: rgba(244, 63, 94, 0.32) !important;
+  border-left: 10px solid #f43f5e !important;
+  color: #fecdd3 !important;
+}
+html[data-theme="dark"] .outdated .valid { color: #fb7185 !important; }
+html[data-theme="dark"] #legenda li { color: #e8eaed !important; }
+html[data-theme="dark"] #results li, html[data-theme="dark"] #input li { color: #e8eaed; }
+html[data-theme="dark"] .error {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+  border-color: rgba(244, 63, 94, 0.5) !important;
+  color: #fecdd3 !important;
+}
+html[data-theme="dark"] .deny,
+html[data-theme="dark"] .outdated .valid { color: #fb7185; }
+html[data-theme="dark"] .bootstrap-datetimepicker-widget {
+  background-color: #11141c !important;
+  border-color: rgba(148, 163, 194, 0.25) !important;
+  color: #eef2fb !important;
+}
+html[data-theme="dark"] .bootstrap-datetimepicker-widget table td.today:before { border-bottom-color: #c81e1e !important; }
+html[data-theme="dark"] .bootstrap-datetimepicker-widget table td.active,
+html[data-theme="dark"] .bootstrap-datetimepicker-widget table td.active:hover {
+  background-color: #a31616 !important; color: #fff !important;
+}
+html[data-theme="dark"] .bootstrap-datetimepicker-widget table td.day:hover,
+html[data-theme="dark"] .bootstrap-datetimepicker-widget table td.hour:hover,
+html[data-theme="dark"] .bootstrap-datetimepicker-widget table td.minute:hover,
+html[data-theme="dark"] .bootstrap-datetimepicker-widget table td.second:hover {
+  background-color: rgba(220, 38, 38, 0.22) !important; color: #fff !important;
+}
+html[data-theme="dark"] .bootstrap-datetimepicker-widget .btn-primary {
+  background: #a31616 !important; border-color: #7f1d1d !important;
+}
+
+/* ---------- Rodada 34: bootstrap-datetimepicker (Simulador) escuro ---------- */
+/* O CSS da view pinta a tabela de #f8f9fb e os dias fora do mês de cinza
+   claro — por isso o calendário ficava todo branco. Cobertura completa. */
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget {
+  background-color: #11141c !important;
+  border-color: rgba(148, 163, 194, 0.28) !important;
+  border-radius: 16px !important;
+  color: #eef2fb !important;
+  box-shadow: 0 28px 70px -24px rgba(2, 6, 18, 0.9) !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget.dropdown-menu.bottom:after {
+  border-bottom-color: #11141c !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget.dropdown-menu.top:after {
+  border-top-color: #11141c !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table {
+  background-color: transparent !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table th,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table td {
+  color: #eef2fb !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table td.day:hover,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table td.hour:hover,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table td.minute:hover,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table td.second:hover,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table th:hover,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table th span:hover {
+  background-color: rgba(220, 38, 38, 0.22) !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table td.old,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table td.new {
+  color: #5b6884 !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table td.active,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table td.active:hover {
+  background-color: #a31616 !important;
+  border-color: #7f1d1d !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table td.today:before {
+  border-bottom-color: #c81e1e !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table td.disabled,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table td.disabled:hover,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table th.disabled,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget table th.disabled:hover {
+  background: transparent !important;
+  color: #5b6884 !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget .btn {
+  background-color: #262b33 !important;
+  border-color: rgba(148, 163, 194, 0.3) !important;
+  color: #eef2fb !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget .btn:hover {
+  background-color: rgba(220, 38, 38, 0.22) !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget button[data-action] {
+  background-color: #a31616 !important;
+  border-color: #7f1d1d !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget .timepicker-hour,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget .timepicker-minute,
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget .timepicker-second {
+  color: #eef2fb !important;
+}
+html[data-theme="dark"] body .bootstrap-datetimepicker-widget td span.active {
+  background-color: #a31616 !important;
+  color: #ffffff !important;
+}
+
+/* ---------- Rodada 35: coluna Código (Salas de Conferência) legível ---------- */
+/* O número vinha apagado no dark (cor herdada apagada + zebra translúcida
+   sobre o vidro). Força texto claro e negrito na célula numérica. */
+html[data-theme="dark"] body td.numeric,
+html[data-theme="dark"] body td.numeric b,
+html[data-theme="dark"] body td.numeric strong {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] body .table td.numeric { background-color: rgba(200, 30, 30, 0.14) !important; }
+html:not([data-theme="dark"]) body td.numeric b { color: #111318; }
+
+/* ---------- Rodada 36: botão mostrar senha (Parâmetros) ---------- */
+.snep-pw-toggle {
+  height: 34px;
+  border-radius: 0 10px 10px 0 !important;
+}
+.snep-pw-toggle:focus { outline: 2px solid #c81e1e !important; outline-offset: 1px; }
+.input-group { display: table; width: 100%; }
+.input-group .form-control { display: table-cell; }
+
+/* ---------- Rodada 37: sombra de contorno nos itens da coluna ---------- */
+/* Referência (print do usuário): botões escuros arredondados com sombra
+   suave em toda a borda e brilho difuso embaixo. Aplicado aos itens do
+   menu lateral (Dashboard, Status, Cadastros, Relatórios, Regras de
+   Negócio, Configuração, Módulos) nos dois temas.
+   Tons: borda clara translúcida + sombra externa difusa + brilho inferior
+   sutil (tingido de vermelho no dark, neutro/roxo no claro). */
+#sidebar .nav > li > a,
+#sidebar .nav-second-level li a,
+#sidebar .nav-third-level li a {
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 10px 24px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 6px 18px -8px rgba(120, 110, 255, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+#sidebar .nav > li > a:hover,
+#sidebar .nav-second-level li a:hover,
+#sidebar .nav-third-level li a:hover {
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.4),
+    0 14px 30px -12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 8px 22px -8px rgba(120, 110, 255, 0.40);
+}
+html[data-theme="dark"] #sidebar .nav > li > a,
+html[data-theme="dark"] #sidebar .nav-second-level li a,
+html[data-theme="dark"] #sidebar .nav-third-level li a {
+  border-color: rgba(148, 163, 194, 0.20);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 12px 26px -12px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 8px 20px -8px rgba(220, 38, 38, 0.35);
+}
+/* Selecionado (vinho): mantém a sombra, com faixa lateral */
+#sidebar li.active > a,
+#sidebar li.open > a,
+#sidebar .nav-second-level li.active > a,
+#sidebar .nav-second-level li > a.active {
+  box-shadow:
+    inset 4px 0 0 #c81e1e,
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 12px 26px -12px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 20px -8px rgba(220, 38, 38, 0.45);
+}
+html:not([data-theme="dark"]) #sidebar .nav > li > a,
+html:not([data-theme="dark"]) #sidebar .nav-second-level li a,
+html:not([data-theme="dark"]) #sidebar .nav-third-level li a {
+  border-color: rgba(15, 23, 42, 0.10);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.10),
+    0 8px 18px -10px rgba(15, 23, 42, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* ---------- Rodada 38: textos em negrito legíveis (Informações/Docs) ---------- */
+/* O snep.css define strong/b em #3b3a3c (quase preto) — no dark sumia.
+   Branco puro + destaque vermelho nos termos-chave das listas. */
+html[data-theme="dark"] body strong,
+html[data-theme="dark"] body b { color: #ffffff !important; font-weight: 700 !important; }
+html[data-theme="dark"] body p strong,
+html[data-theme="dark"] body li strong { color: #ffffff !important; }
+html[data-theme="dark"] body li strong { color: #ff8a8a !important; }
+html:not([data-theme="dark"]) body strong,
+html:not([data-theme="dark"]) body b { color: #111318; font-weight: 700; }
+
+/* ---------- Rodada 39: respiro nas tabelas/listas das Docs ---------- */
+/* O markdown renderiza tabelas/listas coladas (sem padding herdado do tema).
+   Respiro generoso, cabeçalho destacado e células com fundo sutil alternado. */
+.content-body table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 14px 0 20px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.content-body table th,
+.content-body table td {
+  padding: 10px 14px;
+  line-height: 1.55;
+  vertical-align: top;
+}
+.content-body table thead th {
+  font-weight: 700;
+  border-bottom: 2px solid rgba(148, 163, 194, 0.25);
+}
+html[data-theme="dark"] .content-body table thead th {
+  background-color: rgba(148, 163, 194, 0.12);
+  color: #ffffff;
+}
+html:not([data-theme="dark"]) .content-body table thead th {
+  background-color: #f1f3f5;
+  color: #111318;
+}
+html[data-theme="dark"] .content-body table tbody tr:nth-child(even) td {
+  background-color: rgba(148, 163, 194, 0.05);
+}
+html:not([data-theme="dark"]) .content-body table tbody tr:nth-child(even) td {
+  background-color: #f8fafc;
+}
+.content-body table td,
+.content-body table th { border-bottom: 1px solid rgba(148, 163, 194, 0.14); }
+.content-body ul,
+.content-body ol { margin: 10px 0 16px; padding-left: 26px; line-height: 1.75; }
+.content-body li { margin: 4px 0; }
+.content-body p { margin: 10px 0; line-height: 1.7; }
+.content-body h1 { margin: 18px 0 10px; }
+.content-body h2 { margin: 26px 0 10px; padding-top: 14px; border-top: 1px solid rgba(148,163,194,.18); }
+.content-body h3 { margin: 20px 0 8px; }
+.content-body code {
+  padding: 2px 7px; border-radius: 7px; font-size: .92em;
+  background-color: rgba(148, 163, 194, 0.16);
+}
+html:not([data-theme="dark"]) .content-body code { background-color: #eef1f4; color: #7f1d1d; }
+
+/* ---------- Rodada 40: vazamento de fundo escuro no tema claro ---------- */
+/* Rodadas antigas sem escopo de tema (sidebar, chips, sombras) vazavam
+   fundos escuros para o modo claro — ex.: área da tabela DataTables e
+   o campo "Pesquisar" invisível. Reset explícito no claro: */
+html:not([data-theme="dark"]) .panel,
+html:not([data-theme="dark"]) .panel-heading,
+html:not([data-theme="dark"]) .panel-footer,
+html:not([data-theme="dark"]) .dataTables_wrapper,
+html:not([data-theme="dark"]) .dataTables_wrapper table.dataTable,
+html:not([data-theme="dark"]) .table > tbody > tr > td,
+html:not([data-theme="dark"]) .table > tbody > tr > th {
+  background-color: transparent;
+}
+html:not([data-theme="dark"]) .panel { background-color: #ffffff; border-color: #d7dae0; color: #22262e; }
+html:not([data-theme="dark"]) .panel-heading { background-color: #f8fafc !important; color: #22262e; }
+html:not([data-theme="dark"]) .panel-footer { background-color: #f8fafc; }
+html:not([data-theme="dark"]) body { background-color: #f2f4f7; }
+html:not([data-theme="dark"]) body .form-control::placeholder { color: #8a93a1; opacity: 1; }
+/* Campo de busca do DataTables legível no claro (label + input) */
+html:not([data-theme="dark"]) .dataTables_filter label { color: #22262e; }
+/* Sidebar/chips no claro: fundo claro com a mesma sombra suave */
+html:not([data-theme="dark"]) .sidebar { background-color: #ffffff !important; }
+html:not([data-theme="dark"]) #sidebar .nav > li > a {
+  background-color: #ffffff; color: #22262e;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+html:not([data-theme="dark"]) #sidebar li.active > a,
+html:not([data-theme="dark"]) #sidebar li.open > a,
+html:not([data-theme="dark"]) #sidebar .nav-second-level li.active > a,
+html:not([data-theme="dark"]) #sidebar .nav-second-level li > a.active {
+  background-color: #5f0f14 !important; color: #ffffff !important;
+}
+
+/* ---------- Rodada 41: claro equilibrado (sidebar escura intencional) ---------- */
+/* A sidebar é escura nos dois temas (identidade do painel, igual ao login).
+   O que estava "tudo branco" era: itens com texto claro sobre fundo forced-
+   white e a área interna do painel (panel-body/table-responsive) escura.
+   Agora: sidebar escura com texto claro; conteúdo claro com texto escuro. */
+html:not([data-theme="dark"]) .sidebar {
+  background-color: #1e2126 !important;
+  border-right-color: #343a42 !important;
+}
+html:not([data-theme="dark"]) #sidebar .nav > li > a,
+html:not([data-theme="dark"]) #sidebar .nav-second-level li a,
+html:not([data-theme="dark"]) #sidebar .nav-third-level li a {
+  background-color: transparent;
+  color: #d7dae0;
+  border-color: rgba(255, 255, 255, 0.10);
+}
+html:not([data-theme="dark"]) #sidebar .nav > li > a.active,
+html:not([data-theme="dark"]) #sidebar .nav-second-level li a.active {
+  background-color: #5f0f14 !important;
+  color: #ffffff !important;
+}
+html:not([data-theme="dark"]) .panel-body,
+html:not([data-theme="dark"]) .panel-collapse,
+html:not([data-theme="dark"]) .table-responsive,
+html:not([data-theme="dark"]) .dataTables_wrapper,
+html:not([data-theme="dark"]) #page-wrapper,
+html:not([data-theme="dark"]) #wrapper {
+  background-color: transparent !important;
+  color: #22262e;
+}
+html:not([data-theme="dark"]) .dataTables_info,
+html:not([data-theme="dark"]) .dataTables_length,
+html:not([data-theme="dark"]) .dataTables_filter,
+html:not([data-theme="dark"]) .dataTables_paginate { color: #22262e !important; }
+html[data-theme="dark"] .sidebar { background-color: rgba(10, 15, 31, 0.88) !important; }
+
+/* ---------- Rodada 42: tronco registrado aparece no Status IP ---------- */
+/* (nenhum CSS novo — somente registro do que foi feito no Asterisk) */
+
+/* ---------- Rodada 43: texto dos campos do bloco Ações legível ---------- */
+/* Os inputs/selects de configuração das ações herdavam color:#333/#555
+   do tema claro (agi_rules) — sobre o fundo escuro ficavam apagados. */
+html[data-theme="dark"] body #actions-config input,
+html[data-theme="dark"] body #actions-config select,
+html[data-theme="dark"] body #actions-config textarea {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+}
+html[data-theme="dark"] body #actions-config input::placeholder {
+  color: #aab4c4 !important;
+  -webkit-text-fill-color: #aab4c4 !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] body #actions input,
+html[data-theme="dark"] body #actions select,
+html[data-theme="dark"] body #actions textarea {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="dark"] body #actions_list li { color: #ffffff !important; }
+
+/* ---------- Rodada 44: botões de exportação + subtotais do relatório ---------- */
+/* Os botões do DataTables Buttons vinham com o estilo padrão claro do
+   plugin (cinza apagado). Agora: chips escuros arredondados com sombra de
+   contorno, agrupados; Excel verde, CSV azul, PDF vermelho da marca. */
+.dt-buttons {
+  display: inline-flex !important;
+  gap: 8px !important;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+button.dt-button, div.dt-button, a.dt-button {
+  background: #20242b !important;
+  background-image: none !important;
+  border: 1px solid rgba(148, 163, 194, 0.28) !important;
+  border-radius: 999px !important;
+  color: #eef2fb !important;
+  font-weight: 700 !important;
+  padding: 7px 16px !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 10px 22px -12px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  transition: transform 0.15s ease, filter 0.18s ease, box-shadow 0.18s ease;
+}
+button.dt-button:hover, div.dt-button:hover, a.dt-button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.15);
+  color: #ffffff !important;
+}
+button.dt-button:active, div.dt-button:active, a.dt-button:active { transform: translateY(0); }
+button.dt-button.buttons-excel, button.dt-button.buttons-csv, button.dt-button.buttons-pdf { color: #fff !important; }
+button.dt-button.buttons-excel { background-color: #15803d !important; border-color: #166534 !important; }
+button.dt-button.buttons-csv { background-color: #1d4ed8 !important; border-color: #1e40af !important; }
+button.dt-button.buttons-pdf { background-color: #a31616 !important; border-color: #7f1d1d !important; }
+html:not([data-theme="dark"]) button.dt-button,
+html:not([data-theme="dark"]) div.dt-button,
+html:not([data-theme="dark"]) a.dt-button {
+  background-color: #ffffff !important;
+  color: #22262e !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 1px 2px rgba(15,23,42,.12), 0 8px 18px -10px rgba(15,23,42,.28), inset 0 1px 0 rgba(255,255,255,.7) !important;
+}
+html:not([data-theme="dark"]) button.dt-button.buttons-excel { background-color: #15803d !important; color: #fff !important; }
+html:not([data-theme="dark"]) button.dt-button.buttons-csv { background-color: #1d4ed8 !important; color: #fff !important; }
+html:not([data-theme="dark"]) button.dt-button.buttons-pdf { background-color: #a31616 !important; color: #fff !important; }
+
+/* Barra de subtotais: chips contrastantes por status (verde/vermelho/âmbar) */
+.table-bordered .header_table_info td {
+  padding: 12px 16px !important;
+  font-weight: 700;
+  border-radius: 0 !important;
+}
+html[data-theme="dark"] .table-bordered .header_table_info td {
+  background-color: rgba(148, 163, 194, 0.10) !important;
+  border-color: rgba(148, 163, 194, 0.22) !important;
+  color: #eef2fb !important;
+}
+html:not([data-theme="dark"]) .table-bordered .header_table_info td {
+  background-color: #f1f5f9 !important;
+  border-color: #d7dae0 !important;
+  color: #22262e !important;
+}
+.calls-totals-answered { color: #4ade80 !important; }
+.calls-totals-noanswer { color: #f87171 !important; }
+.calls-totals-busy { color: #fbbf24 !important; }
+.calls-totals-total { color: #ffffff !important; }
+html:not([data-theme="dark"]) .calls-totals-answered { color: #15803d !important; }
+html:not([data-theme="dark"]) .calls-totals-noanswer { color: #b91c1c !important; }
+html:not([data-theme="dark"]) .calls-totals-busy { color: #b45309 !important; }
+
+/* ---------- Rodada 45: Logs em tempo real + terminal legíveis ---------- */
+#tail pre,
+#data,
+#ast-term-out {
+  background-color: #0b0e16;
+  color: #d6e4ff;
+  border: 1px solid rgba(148, 163, 194, 0.22);
+  border-radius: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  padding: 14px 16px;
+}
+html[data-theme="dark"] #tail pre.terminal,
+html[data-theme="dark"] #data.terminal {
+  background-color: #0b0e16 !important;
+  color: #7dff9a !important;
+}
+html[data-theme="dark"] #tail pre.contraste,
+html[data-theme="dark"] #data.contraste {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+html[data-theme="dark"] #tail pre.normal,
+html[data-theme="dark"] #data.normal {
+  background-color: #0b0e16 !important;
+  color: #d6e4ff !important;
+}
+#ast-terminal .panel-heading { border-radius: 12px 12px 0 0; }
+#ast-term-out { border-top-left-radius: 0; border-top-right-radius: 0; }
+
+/* ---------- Rodada 46: Logs = somente Terminal ---------- */
+#ast-terminal { display: block !important; }
+
+/* ---------- Rodada 47: botão/painel sngrep (Logs) ---------- */
+#sngrep-panel pre {
+  background-color: #0b0e16 !important;
+  color: #d6e4ff !important;
+  border: 1px solid rgba(148, 163, 194, 0.22);
+  border-radius: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  padding: 14px 16px;
+}
+#sngrep-toggle { border-radius: 999px !important; }

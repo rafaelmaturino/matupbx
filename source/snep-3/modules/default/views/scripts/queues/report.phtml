@@ -1,0 +1,76 @@
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-bar-chart"></i> <?php echo $this->translate("Queue Report") ?>
+            <span class="pull-right"><a class='sn-dash-add' href="<?php echo $this->baseUrl ?>/default/index/index?dashboard_add=<?php echo $this->key ?>" title="<?php echo $this->translate('Add to dashboard'); ?>"></a></span>
+        </h3>
+    </div>
+    <div class="panel-body">
+        <form method="post" class="form-inline" action="<?php echo $this->url(array("controller" => "queues", "action" => "report"), null, false); ?>">
+            <label><?php echo $this->translate("From") ?> <input type="datetime-local" class="form-control" name="date_from" value="<?php echo Snep_Html::escape($this->from); ?>"></label>
+            <label><?php echo $this->translate("To") ?> <input type="datetime-local" class="form-control" name="date_to" value="<?php echo Snep_Html::escape($this->to); ?>"></label>
+            <button type="submit" class="btn btn-add"><?php echo $this->translate("Search") ?></button>
+        </form>
+    </div>
+</div>
+
+<div class="panel panel-default">
+    <div class="panel-heading"><h3 class="panel-title"><?php echo $this->translate("Per Queue") ?></h3></div>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead><tr>
+                <th><?php echo $this->translate("Queue") ?></th>
+                <th><?php echo $this->translate("Offered") ?></th>
+                <th><?php echo $this->translate("Answered") ?></th>
+                <th><?php echo $this->translate("Completed") ?></th>
+                <th><?php echo $this->translate("Abandoned") ?></th>
+                <th><?php echo $this->translate("Answer %") ?></th>
+                <th><?php echo $this->translate("Abandon %") ?></th>
+                <th><?php echo $this->translate("Avg wait") ?></th>
+                <th><?php echo $this->translate("Avg talk") ?></th>
+                <th><?php echo $this->translate("SLA %") ?> (<?php echo $this->translate("SLA") ?>)</th>
+            </tr></thead>
+            <tbody>
+            <?php if (!empty($this->perQueue)) : foreach ($this->perQueue as $qn => $st) : ?>
+                <tr>
+                    <td><?php echo Snep_Html::escape($qn); ?></td>
+                    <td><?php echo Snep_Html::escape($st['offered']); ?></td>
+                    <td><?php echo Snep_Html::escape($st['answered']); ?></td>
+                    <td><?php echo Snep_Html::escape($st['completed']); ?></td>
+                    <td><?php echo Snep_Html::escape($st['abandoned']); ?></td>
+                    <td><?php echo Snep_Html::escape($st['answer_pct']); ?>%</td>
+                    <td><?php echo Snep_Html::escape($st['abandon_pct']); ?>%</td>
+                    <td><?php echo Snep_Html::escape($st['avg_wait_fmt']); ?></td>
+                    <td><?php echo Snep_Html::escape($st['avg_talk_fmt']); ?></td>
+                    <td><?php echo Snep_Html::escape($st['sl_pct']); ?>% (<?php echo Snep_Html::escape($st['servicelevel']); ?>s)</td>
+                </tr>
+            <?php endforeach; else : ?>
+                <tr><td colspan="10"><?php echo $this->translate("No calls found") ?></td></tr>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel panel-default">
+    <div class="panel-heading"><h3 class="panel-title"><?php echo $this->translate("Per Agent") ?></h3></div>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead><tr>
+                <th><?php echo $this->translate("Agent") ?></th>
+                <th><?php echo $this->translate("Completed") ?></th>
+                <th><?php echo $this->translate("Avg talk") ?></th>
+            </tr></thead>
+            <tbody>
+            <?php if (!empty($this->perAgent)) : foreach ($this->perAgent as $ag => $st) : ?>
+                <tr>
+                    <td><?php echo Snep_Html::escape($ag); ?></td>
+                    <td><?php echo Snep_Html::escape($st['completed']); ?></td>
+                    <td><?php echo Snep_Html::escape($st['avg_talk_fmt']); ?></td>
+                </tr>
+            <?php endforeach; else : ?>
+                <tr><td colspan="3"><?php echo $this->translate("No calls found") ?></td></tr>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,138 @@
+
+
+<div class="snep-body-top-buttons" style="margin-bottom:10px;">
+  <?php if ($this->key) { ?>
+    <div class="snep-body-search">
+      <a class='sn-dash-add' href="<?php echo $this->baseUrl ?>/default/index/index?dashboard_add=<?php echo $this->key ?>" title="<?php echo $this->translate('Add to dashboard'); ?>"></a>
+    </div>
+  <?php } ?>
+</div>
+<div class="row">
+    <div id="ast-terminal" style="margin-top:14px;">
+     <div class="panel-heading" style="border-radius:10px 10px 0 0;">Terminal Asterisk (CLI via AMI)</div>
+     <pre id="ast-term-out" style="height:320px; overflow:auto; margin:0; border-radius:0; white-space:pre-wrap;">Digite um comando abaixo e clique em Executar.
+Exemplos: core show version · pjsip show contacts · pjsip show registrations outbound · queue show · reload</pre>
+     <div style="display:flex; gap:8px; margin-top:8px;">
+       <input type="text" id="ast-term-cmd" class="form-control" placeholder="Comando do Asterisk (ex.: core show version)" autocomplete="off" style="flex:1;" />
+       <button type="button" id="ast-term-run" class="btn btn-add">Executar</button>
+       <button type="button" id="ast-term-clear" class="btn btn-default">Limpar</button>
+     </div>
+     <div style="margin-top:8px;">
+       <button type="button" class="btn btn-default ast-term-preset" data-cmd="core show version">Versão</button>
+       <button type="button" class="btn btn-default ast-term-preset" data-cmd="pjsip show endpoints">Endpoints PJSIP</button>
+       <button type="button" class="btn btn-default ast-term-preset" data-cmd="pjsip show contacts">Contatos</button>
+       <button type="button" class="btn btn-default ast-term-preset" data-cmd="pjsip show registrations outbound">Registros</button>
+       <button type="button" class="btn btn-default ast-term-preset" data-cmd="queue show">Filas</button>
+       <button type="button" class="btn btn-default ast-term-preset" data-cmd="core show channels">Canais</button>
+     </div>
+     <div style="margin-top:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+       <button type="button" id="sngrep-toggle" class="btn btn-add"><i class="fa fa-play"></i> Abrir sngrep (captura SIP)</button>
+       <span id="sngrep-status" class="text-muted">sngrep parado</span>
+       <select id="sngrep-dev" class="form-control" style="width:auto; display:inline-block;">
+         <option value="lo">lo (ramais locais)</option>
+         <option value="enp3s0">enp3s0 (LAN/provedor)</option>
+         <option value="any">any (todas)</option>
+       </select>
+       <input type="text" id="sngrep-filter" class="form-control" placeholder="Filtrar por número" style="width:220px; display:inline-block;" autocomplete="off" />
+     </div>
+     <div id="sngrep-panel" style="display:none; margin-top:10px;">
+       <pre id="sngrep-out" style="height:340px; overflow:auto; margin:0; white-space:pre-wrap;">Capturando SIP… disca de um ramal para ver as linhas aqui em tempo real. Para a visão interativa completa (diálogos), use scripts/sngrep.sh no terminal.</pre>
+     </div>
+   </div>
+   <script type="text/javascript">
+   (function () {
+     var els = function (id) { return document.getElementById(id); };
+     var pollTimer = null;
+     function setStatus(txt, running) {
+       var st = els('sngrep-status');
+       if (st) st.textContent = txt;
+       var btn = els('sngrep-toggle');
+       if (btn) btn.innerHTML = running
+         ? '<i class="fa fa-stop"></i> Parar sngrep'
+         : '<i class="fa fa-play"></i> Abrir sngrep (captura SIP)';
+     }
+     function poll() {
+       jQuery.post('/snep/index.php/logs/sngrep', {cmd: 'dump', filter: (els('sngrep-filter') ? els('sngrep-filter').value.trim() : '')}, function (resp) {
+         if (resp && resp.ok) {
+           setStatus(resp.running ? ('sngrep capturando… (' + resp.dev + ', ' + (resp.packets || 0) + ' pacotes)') : 'sngrep parado', !!resp.running);
+           if (resp.running && window.__sngrepOpened) {
+             els('sngrep-panel').style.display = 'block';
+             var pre = els('sngrep-out');
+             if (pre && resp.lines && resp.lines.length) {
+               pre.textContent = resp.lines.join('\n');
+               pre.scrollTop = pre.scrollHeight;
+             }
+           }
+         }
+       }, 'json');
+     }
+     var btn = els('sngrep-toggle');
+     if (btn) {
+       btn.addEventListener('click', function () {
+         var dev = els('sngrep-dev') ? els('sngrep-dev').value : 'lo';
+         var cur = btn.innerHTML.indexOf('Parar') !== -1;
+         var cmd = cur ? 'stop' : 'start';
+         setStatus(cur ? 'Parando sngrep…' : 'Iniciando sngrep…', false);
+         jQuery.post('/snep/index.php/logs/sngrep', {cmd: cmd, dev: dev}, function (resp) {
+           if (resp && resp.ok) {
+             setStatus(resp.running ? 'sngrep capturando…' : 'sngrep parado', !!resp.running);
+             window.__sngrepOpened = !!resp.running; els('sngrep-panel').style.display = resp.running ? 'block' : 'none';
+             if (!pollTimer) { pollTimer = setInterval(poll, 3000); }
+           } else {
+             setStatus('Erro: ' + (resp && resp.error ? resp.error : 'desconhecido'), false);
+           }
+         }, 'json').fail(function () { setStatus('Erro de conexão com o sngrep.', false); });
+       });
+     }
+     var filt = els('sngrep-filter');
+     if (filt) {
+       filt.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); poll(); } });
+       filt.addEventListener('input', function () { poll(); });
+     }
+     // Não abre sozinho: só consulta o estado (texto) sem mostrar o painel.
+     // O painel só aparece após clicar em Abrir/Parar.
+     poll();
+     pollTimer = setInterval(poll, 3000);
+   })();
+   </script>
+   <script type="text/javascript">
+   (function () {
+     function termExec(cmd) {
+       var out = document.getElementById('ast-term-out');
+       var inp = document.getElementById('ast-term-cmd');
+       jQuery.post('/snep/index.php/logs/terminal', {cmd: cmd}, function (resp) {
+         if (resp && resp.ok) {
+           out.textContent = (out.textContent.indexOf('Digite um comando') === 0 ? '' : out.textContent) + "$ " + cmd + "\n" + resp.output + "\n";
+         } else {
+           out.textContent += "$ " + cmd + "\nErro: " + (resp && resp.error ? resp.error : 'desconhecido') + "\n";
+         }
+         out.scrollTop = out.scrollHeight;
+       }, 'json').fail(function () {
+         out.textContent += "$ " + cmd + "\nErro de conexão com o terminal.\n";
+       });
+     }
+     document.getElementById('ast-term-run').addEventListener('click', function () {
+       var v = document.getElementById('ast-term-cmd').value.trim();
+       if (v) termExec(v);
+     });
+     document.getElementById('ast-term-cmd').addEventListener('keydown', function (e) {
+       if (e.key === 'Enter') { e.preventDefault(); document.getElementById('ast-term-run').click(); }
+     });
+     document.getElementById('ast-term-clear').addEventListener('click', function () {
+       document.getElementById('ast-term-out').textContent = '';
+     });
+     document.querySelectorAll('.ast-term-preset').forEach(function (b) {
+       b.addEventListener('click', function () { termExec(b.getAttribute('data-cmd')); });
+     });
+   })();
+   </script>
+   <br>
+  <div class="snep-body-footer-buttons">
+      <button type="button" class="btn btn-add" onclick="javascript: history.go(-1)">
+        <?php echo $this->translate("Back"); ?>
+  </button>
+
+  </div>
+</div>
+
+

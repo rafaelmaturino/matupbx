@@ -1,0 +1,9 @@
+sip_listen 0.0.0.0:5070
+audio_player auloop
+audio_source auloop
+module_path /usr/lib/baresip/modules
+module stdio.so
+module menu.so
+module account.so
+module g711.so
+module auloop.so

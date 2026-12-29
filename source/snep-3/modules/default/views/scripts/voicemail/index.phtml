@@ -1,0 +1,112 @@
+<?php
+$flashTexts = array(
+    'transcribed' => $this->translate("Mensagem transcrita com sucesso."),
+    'deleted' => $this->translate("Mensagem apagada."),
+    'moved' => $this->translate("Mensagem marcada como lida."),
+    'transcribe_error' => $this->translate("Falha na transcrição. Verifique se o whisper.cpp está instalado e tente novamente."),
+);
+$selected = $this->selectedMailbox;
+?>
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-voicemail"></i> <?php echo $this->translate("Voicemail") ?>
+            <?php if ($selected): ?>
+                <small class="text-muted">— <?php echo $this->escape($selected['mailbox']) ?> (<?php echo $this->escape($selected['context']) ?>)
+                <?php if ($this->newCount > 0): ?>
+                    <span class="label label-danger"><?php echo $this->escape($this->newCount) ?> <?php echo $this->translate("nova(s)") ?></span>
+                <?php endif; ?></small>
+            <?php endif; ?>
+        </h3>
+    </div>
+    <div class="panel-body">
+        <?php if (!empty($this->flash) && isset($flashTexts[$this->flash])): ?>
+            <div class="alert <?php echo ($this->flash === 'transcribe_error') ? 'alert-danger' : 'alert-success' ?>"><?php echo $this->escape($flashTexts[$this->flash]) ?></div>
+        <?php endif; ?>
+
+        <?php if (count($this->mailboxes) === 0): ?>
+            <p class="text-muted"><?php echo $this->translate("Nenhuma caixa de voicemail configurada. Habilite o voicemail no cadastro de um ramal.") ?></p>
+        <?php else: ?>
+            <?php if (count($this->mailboxes) > 1): ?>
+            <form class="form-inline" method="get" action="<?php echo $this->baseUrl ?>/default/voicemail/index" style="margin-bottom:12px">
+                <label><?php echo $this->translate("Caixa") ?>
+                    <select class="form-control" name="mailbox" onchange="this.form.submit()">
+                        <?php foreach ($this->mailboxes as $mb): ?>
+                            <option value="<?php echo $this->escape($mb['mailbox']) ?>" <?php echo ($selected && $mb['mailbox'] === $selected['mailbox']) ? 'selected' : '' ?>>
+                                <?php echo $this->escape($mb['mailbox']) ?> (<?php echo $this->escape($mb['context']) ?>)<?php echo $mb['fullname'] ? ' — ' . $this->escape($mb['fullname']) : '' ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            </form>
+            <?php endif; ?>
+
+            <?php if (!count($this->messages)): ?>
+                <p class="text-muted"><?php echo $this->translate("Nenhuma mensagem nesta caixa.") ?></p>
+            <?php else: ?>
+            <div class="table-responsive">
+                <table class="table table-striped table-condensed">
+                    <thead><tr>
+                        <th></th>
+                        <th><?php echo $this->translate("Date") ?></th>
+                        <th><?php echo $this->translate("From") ?></th>
+                        <th><?php echo $this->translate("Duration") ?></th>
+                        <th><?php echo $this->translate("Audio") ?></th>
+                        <th><?php echo $this->translate("Transcrição") ?></th>
+                        <th></th>
+                    </tr></thead>
+                    <tbody>
+                    <?php foreach ($this->messages as $message): ?>
+                        <?php
+                        $playParams = 'mailbox=' . urlencode($selected['mailbox'])
+                            . '&folder=' . urlencode($message['folder'])
+                            . '&msg=' . urlencode($message['msg']);
+                        ?>
+                        <tr>
+                            <td><?php if ($message['folder'] === 'INBOX'): ?><span class="label label-danger"><?php echo $this->translate("nova") ?></span><?php else: ?><span class="text-muted"><?php echo $this->escape($message['folder']) ?></span><?php endif; ?></td>
+                            <td><?php echo $this->escape($message['origdate']) ?></td>
+                            <td><?php echo $this->escape($message['callerid']) ?></td>
+                            <td><?php echo $this->escape($message['duration_label']) ?></td>
+                            <td><audio controls preload="none" style="width:220px" src="<?php echo $this->baseUrl ?>/default/voicemail/play?<?php echo $playParams ?>"></audio></td>
+                            <td>
+                                <?php if ($message['transcript'] !== null && $message['transcript'] !== ''): ?>
+                                    <details><summary><?php echo $this->translate("ver texto") ?></summary>
+                                    <div style="white-space:pre-wrap;max-width:340px;margin-top:4px"><?php echo $this->escape($message['transcript']) ?></div></details>
+                                <?php elseif ($message['transcript'] !== null): ?>
+                                    <span class="text-muted"><?php echo $this->translate("(sem fala detectada)") ?></span>
+                                <?php else: ?>
+                                    <span class="text-muted">—</span>
+                                <?php endif; ?>
+                            </td>
+                            <td style="white-space:nowrap">
+                                <?php if ($message['folder'] === 'INBOX'): ?>
+                                <form method="post" action="<?php echo $this->baseUrl ?>/default/voicemail/mark" style="display:inline">
+                                    <input type="hidden" name="mailbox" value="<?php echo $this->escape($selected['mailbox']) ?>">
+                                    <input type="hidden" name="folder" value="<?php echo $this->escape($message['folder']) ?>">
+                                    <input type="hidden" name="msg" value="<?php echo $this->escape($message['msg']) ?>">
+                                    <button type="submit" class="btn btn-xs btn-default" title="<?php echo $this->translate("Marcar como lida") ?>"><i class="fa fa-envelope-open"></i></button>
+                                </form>
+                                <?php endif; ?>
+                                <?php if ($this->vmAvailable): ?>
+                                <form method="post" action="<?php echo $this->baseUrl ?>/default/voicemail/transcribe" style="display:inline" onsubmit="return confirm('<?php echo $this->escape($this->translate("Transcrever esta mensagem? Pode levar cerca de 1 minuto.")) ?>')">
+                                    <input type="hidden" name="mailbox" value="<?php echo $this->escape($selected['mailbox']) ?>">
+                                    <input type="hidden" name="folder" value="<?php echo $this->escape($message['folder']) ?>">
+                                    <input type="hidden" name="msg" value="<?php echo $this->escape($message['msg']) ?>">
+                                    <button type="submit" class="btn btn-xs btn-default" title="<?php echo $this->translate("Transcrever (whisper offline)") ?>"><i class="fa fa-font"></i> <?php echo $message['transcript'] !== null ? $this->translate("Retranscrever") : $this->translate("Transcrever") ?></button>
+                                </form>
+                                <?php endif; ?>
+                                <form method="post" action="<?php echo $this->baseUrl ?>/default/voicemail/delete" style="display:inline" onsubmit="return confirm('<?php echo $this->escape($this->translate("Apagar esta mensagem?")) ?>')">
+                                    <input type="hidden" name="mailbox" value="<?php echo $this->escape($selected['mailbox']) ?>">
+                                    <input type="hidden" name="folder" value="<?php echo $this->escape($message['folder']) ?>">
+                                    <input type="hidden" name="msg" value="<?php echo $this->escape($message['msg']) ?>">
+                                    <button type="submit" class="btn btn-xs btn-danger" title="<?php echo $this->translate("Delete") ?>"><i class="fa fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <?php endif; ?>
+        <?php endif; ?>
+    </div>
+</div>

@@ -1,0 +1,13 @@
+original/*.deb
+original/*.tar.gz
+original/*.iso
+original/*.tgz
+original/deb-control
+backups
+configs/asterisk
+configs/asterisk-ast20
+configs/asterisk-ast24
+configs/asterisk-modern
+docs
+.git
+**/.git

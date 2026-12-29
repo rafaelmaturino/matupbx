@@ -1,0 +1,40 @@
+# Headscale embutido no MatuPBX (perfil docker "tailscale").
+# Ative com: docker compose --profile tailscale up -d headscale
+# server_url IMPORTANTE: endereço alcançável PELOS APARELHOS (Android/Windows)
+# para conectar ao servidor de controle — IP público/DNS do cliente ou,
+# em teste inicial na LAN, o IP LAN do servidor do MatuPBX.
+server_url: http://100.64.0.10:8080
+listen_addr: 0.0.0.0:8080
+metrics_listen_addr: 127.0.0.1:9090
+grpc_listen_addr: 127.0.0.1:50443
+grpc_allow_insecure: false
+
+noise:
+  private_key_path: /var/lib/headscale/noise_private.key
+
+prefixes:
+  v4: 100.64.0.0/10
+  v6: fd7a:115c:a1e0::/48
+
+derp:
+  server:
+    enabled: true
+    region_id: 999
+    region_code: "matupbx"
+    region_name: "MatuPBX Embedded DERP"
+    stun_listen_addr: "0.0.0.0:3478"
+    private_key_path: /var/lib/headscale/derp_private.key
+  urls: []
+  paths: []
+
+dns:
+  magic_dns: true
+  base_domain: matupbx.internal
+  nameservers:
+    global:
+      - 1.1.1.1
+
+database:
+  type: sqlite
+  sqlite:
+    path: /var/lib/headscale/db.sqlite

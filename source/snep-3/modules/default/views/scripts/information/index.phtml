@@ -1,0 +1,62 @@
+<?php
+/**
+ *  This file is part of SNEP.
+ *
+ *  SNEP is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ *  SNEP is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with SNEP.  If not, see <http://www.gnu.org/licenses/>.
+ */
+?>
+
+<div class="row">
+    <div class="tab-content">
+        <div class="tab-pane active">
+            <fieldset>
+                <legend><?php echo $this->translate("Sobre o MatuPBX");?></legend>
+            </fieldset>
+            <p><strong>MatuPBX</strong> &mdash; PABX IP moderno para empresas, baseado no SNEP (Opens Tecnologia) e modernizado para a pilha atual:</p>
+            <ul>
+                <li>Sistema operacional: <strong>Ubuntu Server 24.04 LTS</strong></li>
+                <li>PHP <strong>8.6.0</strong> (painel web e AGI) &middot; MariaDB <strong>13.1.2</strong></li>
+                <li>Asterisk <strong>24.0.0</strong> com <strong>PJSIP</strong> (ramais, troncos, filas, URA/IVR, confer&ecirc;ncia e correio de voz)</li>
+                <li>&Aacute;udios do sistema em <strong>portugu&ecirc;s (pt_BR)</strong></li>
+                <li>Modo <strong>escuro/claro</strong> altern&aacute;vel no topo do painel</li>
+            </ul>
+            <p>O MatuPBX &eacute; software livre, distribu&iacute;do sob a <strong>GNU GPL v2</strong>: voc&ecirc; pode usar, copiar, modificar e redistribuir &mdash; mantendo os cr&eacute;ditos e a licen&ccedil;a. &Eacute; fornecido <strong>sem garantia</strong>, exatamente como est&aacute;.</p>
+        </div>
+        <br>
+        <div class="tab-pane active">
+            <fieldset>
+                <legend><?php echo $this->translate("Privacidade");?></legend>
+            </fieldset>
+            <p>O MatuPBX roda <strong>100% local</strong>: nenhuma telemetria, registro ou chamada &agrave; API externa &eacute; feita pela instala&ccedil;&atilde;o. A antiga integra&ccedil;&atilde;o com a Opens (ITC/notifica&ccedil;&otilde;es/updates) foi removida na migra&ccedil;&atilde;o &mdash; sem internet, o painel e a telefonia funcionam normalmente.</p>
+            <p>Os dados de uso (ramais, filas, bilheta&ccedil;&atilde;o/CDR, grava&ccedil;&otilde;es e logs) permanecem <strong>apenas neste servidor</strong>.</p>
+        </div>
+        <br />
+        <div>
+            <fieldset>
+                <legend><?php echo $this->translate("Cr&eacute;ditos e origem");?></legend>
+            </fieldset>
+            <ul>
+                <li>Base: <strong>SNEP 3.07</strong> (PABX IP livre brasileiro) &mdash; Opens Tecnologia</li>
+                <li>Moderniza&ccedil;&atilde;o (PHP 8.6, Asterisk 24/PJSIP, MariaDB 13, seguran&ccedil;a, visual): <strong>MatuPBX</strong></li>
+                <li>Licen&ccedil;a: <strong>GNU General Public License v2</strong> (GPLv2) &mdash; c&oacute;digo-fonte dispon&iacute;vel no servidor</li>
+            </ul>
+        </div>
+        <div>
+            <fieldset>
+                <legend><?php echo $this->translate("Suporte");?></legend>
+            </fieldset>
+            <p>Para suporte t&eacute;cnico, contate o administrador desta instala&ccedil;&atilde;o.</p>
+        </div>
+    <br />
+</div> <!-- /.row -->

@@ -1,0 +1,375 @@
+<?php
+$this->headMeta()->appendName('theme-color', '#16181d');
+$this->headLink(array('rel' => 'manifest', 'href' => $this->baseUrl() . '/manifest.webmanifest'));
+?>
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-phone"></i> <?php echo $this->translate("Webphone") ?> (WebRTC)</h3>
+    </div>
+    <style>
+        .wp-remember-label{display:inline-flex;align-items:center;gap:6px;background:rgba(163,22,22,.16);border:1px solid rgba(220,38,38,.65);padding:6px 10px;border-radius:10px;font-weight:700;cursor:pointer}
+        .wp-remember-label input{width:16px;height:16px;accent-color:#c81e1e;cursor:pointer;margin:0}
+        .wp-btn-attend{animation:wpPulse 1s infinite}
+        @keyframes wpPulse{0%,100%{box-shadow:0 0 0 0 rgba(40,200,90,.75)}50%{box-shadow:0 0 0 9px rgba(40,200,90,0)}}
+    </style>
+    <div class="panel-body">
+        <form class="form-inline" id="wp-login-form">
+            <label><?php echo $this->translate("Extension") ?> <input type="text" class="form-control" id="wp-exten" size="8" autocomplete="username"></label>
+            <label><?php echo $this->translate("Password") ?> <input type="password" class="form-control" id="wp-pass" size="14" autocomplete="current-password"></label>
+            <label class="wp-remember-label"><input type="checkbox" id="wp-remember" checked> <?php echo $this->translate("Remember") ?></label>
+            <button type="submit" class="btn btn-add" id="wp-register"><i class="fa fa-sign-in"></i> <?php echo $this->translate("Register") ?></button>
+            <button type="button" class="btn btn-default" id="wp-unregister" disabled><i class="fa fa-sign-out"></i> <?php echo $this->translate("Unregister") ?></button>
+            <span id="wp-status" class="label label-default"><?php echo $this->translate("Not registered") ?></span>
+            <button type="button" class="btn btn-success" id="wp-install" style="display:none"><i class="fa fa-download"></i> <?php echo $this->translate("Install app") ?></button>
+            <a id="wp-vm-link" class="btn btn-warning" style="display:none" href="<?php echo $this->baseUrl() ?>/index.php/default/voicemail/index"><i class="fa fa-voicemail"></i> <span id="wp-vm-text"><?php echo $this->translate("Voicemail") ?></span></a>
+        </form>
+
+        <hr>
+
+        <form class="form-inline" id="wp-call-form">
+            <label><?php echo $this->translate("Number / Extension") ?> <input type="text" class="form-control" id="wp-dest" size="22" placeholder="5502"></label>
+            <button type="submit" class="btn btn-add" id="wp-call" disabled><i class="fa fa-phone"></i> <?php echo $this->translate("Call") ?></button>
+            <button type="button" class="btn btn-danger" id="wp-hangup" disabled><i class="fa fa-times"></i> <?php echo $this->translate("Hang up") ?></button>
+            <button type="button" class="btn btn-success" id="wp-answer" disabled><i class="fa fa-phone-square"></i> <?php echo $this->translate("Answer") ?></button>
+            <button type="button" class="btn btn-warning" id="wp-reject" disabled><i class="fa fa-ban"></i> <?php echo $this->translate("Reject") ?></button>
+        </form>
+
+        <p class="text-muted" id="wp-info" style="margin-top:10px"></p>
+        <div id="wp-debug" class="text-danger" style="white-space:pre-wrap;word-break:break-word"></div>
+        <audio id="wp-remote-audio" autoplay style="width:100%;margin-top:6px;display:none"></audio>
+    </div>
+</div>
+
+<script type="module">
+import * as SIP from '<?php echo $this->baseUrl() ?>/includes/javascript/sipjs-0.20.0/sip.esm.js';
+
+var ua = null, registerer = null, session = null, incoming = null, vmSubscriber = null;
+var deferredInstall = null, wakeLockSentinel = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstall = e;
+    document.getElementById('wp-install').style.display = '';
+});
+window.addEventListener('appinstalled', function () {
+    deferredInstall = null;
+    document.getElementById('wp-install').style.display = 'none';
+});
+document.getElementById('wp-install').addEventListener('click', function () {
+    if (!deferredInstall) { return; }
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(function () {
+        deferredInstall = null;
+        document.getElementById('wp-install').style.display = 'none';
+    }).catch(function () {});
+});
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('<?php echo $this->baseUrl() ?>/sw.js', { scope: '<?php echo $this->baseUrl() ?>/' }).catch(function () {});
+}
+var $ = function (id) { return document.getElementById(id); };
+
+function setStatus(text, cls) {
+    var el = $('wp-status');
+    el.textContent = text;
+    el.className = 'label ' + cls;
+}
+function info(text) { $('wp-info').textContent = text || ''; }
+
+// MWI badge via polling do backend (contagem da INBOX): o SUBSCRIBE
+// message-summary do SIP.js nao e respondido pelo Asterisk sobre WS
+// (timeout 408 em 32s no cliente). Falha silenciosa — nunca quebra o registro.
+var vmPollTimer = null;
+function pollMwi(exten) {
+    fetch('<?php echo $this->baseUrl() ?>/index.php/default/voicemail/count?mailbox=' + encodeURIComponent(exten), { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            var link = $('wp-vm-link');
+            if (data && data.ok && data.new > 0) {
+                $('wp-vm-text').textContent = '<?php echo $this->translate("Voicemail") ?>: ' + data.new;
+                link.style.display = '';
+            } else if (link) {
+                link.style.display = 'none';
+            }
+        })
+        .catch(function () {});
+}
+function startMwi(exten, host) {
+    stopMwi();
+    pollMwi(exten);
+    vmPollTimer = setInterval(function () { pollMwi(exten); }, 30000);
+}
+function stopMwi() {
+    if (vmPollTimer) { clearInterval(vmPollTimer); vmPollTimer = null; }
+    var link = $('wp-vm-link');
+    if (link) { link.style.display = 'none'; }
+}
+function refreshButtons(registered, inCall) {
+    $('wp-register').disabled = registered;
+    $('wp-unregister').disabled = !registered;
+    $('wp-call').disabled = !registered || inCall;
+    $('wp-hangup').disabled = !inCall;
+    $('wp-exten').disabled = registered;
+    $('wp-pass').disabled = registered;
+}
+
+function attachMedia(sess) {
+    try {
+        var sdh = sess.sessionDescriptionHandler;
+        var stream = (sdh && (sdh.remoteMediaStream || sdh.localMediaStream)) || null;
+        var audio = $('wp-remote-audio');
+        if (stream) {
+            audio.srcObject = stream;
+            audio.style.display = 'block';
+            audio.play().catch(function () {});
+        }
+    } catch (e) { /* sem mídia ainda */ }
+}
+
+var actx = null, toneOsc = null, toneGain = null, toneTimer = null, toneStart = 0;
+function ensureAudio() {
+    try {
+        if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); }
+        if (actx.state === 'suspended') { actx.resume(); }
+    } catch (e) { /* sem WebAudio */ }
+}
+function startRingTone() {
+    ensureAudio();
+    if (!actx || toneOsc) { return; }
+    toneGain = actx.createGain(); toneGain.gain.value = 0.10; toneGain.connect(actx.destination);
+    toneOsc = actx.createOscillator(); toneOsc.type = 'sine'; toneOsc.frequency.value = 425;
+    toneOsc.connect(toneGain); toneOsc.start();
+    toneStart = Date.now();
+    toneTimer = setInterval(function () {
+        if (!toneGain) { return; }
+        var phase = (Date.now() - toneStart) % 5000;
+        toneGain.gain.setValueAtTime(phase < 1000 ? 0.10 : 0.001, actx.currentTime);
+    }, 200);
+}
+function stopRingTone() {
+    if (toneTimer) { clearInterval(toneTimer); toneTimer = null; }
+    if (toneOsc) { try { toneOsc.stop(); } catch (e) {} toneOsc = null; }
+    toneGain = null;
+}
+
+function termMessage(sess) {
+    var wp = sess._wp || {};
+    if (wp.acceptError) { return '<?php echo $this->translate("Answer failed") ?>: ' + wp.acceptError; }
+    if (wp.rejected) { return '<?php echo $this->translate("Call rejected") ?>'; }
+    if (wp.localBye) { return '<?php echo $this->translate("Call ended") ?>'; }
+    if (wp.reject) {
+        var code = wp.reject.statusCode || 0;
+        var reason = wp.reject.reasonPhrase || '';
+        switch (code) {
+            case 486: case 600: return '<?php echo $this->translate("Busy number") ?> (486 ' + reason + ')';
+            case 480: case 404: return '<?php echo $this->translate("No answer") ?> (' + code + ' ' + reason + ')';
+            case 487: return '<?php echo $this->translate("Call cancelled") ?> (487)';
+            case 408: return '<?php echo $this->translate("No answer") ?> (408 ' + reason + ')';
+            case 401: case 403: case 407: return '<?php echo $this->translate("Authentication failed") ?> (' + code + ')';
+            case 488: case 415: return '<?php echo $this->translate("Call failed") ?> (' + code + ' ' + reason + ')';
+            default: return code ? ('<?php echo $this->translate("Call failed") ?> (' + code + ' ' + reason + ')') : '<?php echo $this->translate("Call not completed") ?>';
+        }
+    }
+    if (wp.established) { return '<?php echo $this->translate("Call ended by remote") ?>'; }
+    return '<?php echo $this->translate("Call not completed") ?>';
+}
+function watchSession(sess) {
+    sess._wp = { established: false, reject: null, localBye: false };
+    sess.stateChange.addListener(function (state) {
+        if (state === SIP.SessionState.Established || state === 'Established') {
+            sess._wp.established = true;
+            stopRingTone();
+            $('wp-answer').classList.remove('wp-btn-attend');
+            info('<?php echo $this->translate("Call answered") ?>');
+            $('wp-answer').disabled = true;
+            $('wp-reject').disabled = true;
+            setTimeout(function () { attachMedia(sess); }, 300);
+        } else if (state === SIP.SessionState.Terminated || state === 'Terminated') {
+            stopRingTone();
+            $('wp-answer').classList.remove('wp-btn-attend');
+            var au = $('wp-remote-audio'); au.style.display = 'none'; au.srcObject = null;
+            if (session === sess) { session = null; }
+            if (incoming === sess) { incoming = null; }
+            $('wp-answer').disabled = true;
+            $('wp-reject').disabled = true;
+            refreshButtons(!!registerer && registerer.state === SIP.RegistererState.Registered, false);
+            setTimeout(function () { info(termMessage(sess)); }, 400);
+        }
+    });
+}
+
+function doRegister() {
+    var exten = $('wp-exten').value.trim();
+    var pass = $('wp-pass').value;
+    if (!exten || !pass) { info('<?php echo $this->translate("Enter extension and password") ?>'); return; }
+    var host = window.location.hostname;
+    // WSS na 8093 (TLS via http.conf do Asterisk); WS puro na 8089 (dev HTTP em localhost)
+    var isLocal = (host === 'localhost' || host === '127.0.0.1' || host === '::1');
+    var wsUrl = (!isLocal && window.location.protocol === 'https:' ? 'wss://' + host + ':8093/ws' : 'ws://' + host + ':8089/ws');
+    setStatus('<?php echo $this->translate("Connecting") ?>…', 'label-warning');
+
+    ua = new SIP.UserAgent({
+        uri: SIP.UserAgent.makeURI('sip:' + exten + '@' + host),
+        authorizationUsername: exten,
+        authorizationPassword: pass,
+        displayName: exten,
+        transportOptions: { server: wsUrl },
+        logConnector: function (level, message) {
+            try {
+                var extra = '';
+                for (var i = 2; i < arguments.length; i++) {
+                    var a = arguments[i];
+                    extra += ' ' + (a && a.stack ? a.stack : String(a));
+                }
+                if (level === 'error' || level === 'warn') {
+                    var dbg = $('wp-debug');
+                    if (dbg) { dbg.textContent = ('[' + level + '] ' + message + extra).slice(0, 3000); }
+                }
+                if (window.console && console.log) { console.log.apply(console, arguments); }
+            } catch (e) { /* ignore */ }
+        },
+        delegate: {
+            onInvite: function (invitation) {
+                incoming = invitation;
+                session = invitation;
+                watchSession(invitation);
+                ensureAudio();
+                startRingTone();
+                info('<?php echo $this->translate("Incoming call") ?> — ' + (invitation.remoteIdentity && invitation.remoteIdentity.uri ? invitation.remoteIdentity.uri.toString() : '') + ' — <?php echo $this->translate("Click Answer to accept") ?>');
+                $('wp-answer').classList.add('wp-btn-attend');
+                $('wp-answer').disabled = false;
+                $('wp-reject').disabled = false;
+                refreshButtons(true, true);
+            }
+        }
+    });
+
+    ua.start().then(function () {
+        registerer = new SIP.Registerer(ua);
+        registerer.stateChange.addListener(function (state) {
+            if (state === SIP.RegistererState.Registered || state === 'Registered') {
+                if ($('wp-remember').checked) {
+                    try { localStorage.setItem('matupbx_wp_exten', exten); localStorage.setItem('matupbx_wp_pass', pass); } catch (e) {}
+                } else {
+                    try { localStorage.removeItem('matupbx_wp_exten'); localStorage.removeItem('matupbx_wp_pass'); } catch (e) {}
+                }
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+                        stream.getTracks().forEach(function (t) { t.stop(); });
+                    }).catch(function () {});
+                }
+                setStatus('<?php echo $this->translate("Registered as") ?> ' + exten, 'label-success');
+                startMwi(exten, host);
+                if (navigator.wakeLock) {
+                    navigator.wakeLock.request('screen').then(function (s) { wakeLockSentinel = s; }).catch(function () {});
+                }
+                info('<?php echo $this->translate("Registered") ?>: ' + exten + ' (' + wsUrl + ')');
+                refreshButtons(true, !!session);
+            } else if (state === SIP.RegistererState.Unregistered || state === 'Unregistered' || state === SIP.RegistererState.Terminated || state === 'Terminated') {
+                setStatus('<?php echo $this->translate("Not registered") ?>', 'label-default');
+                refreshButtons(false, false);
+            }
+        });
+        return registerer.register();
+    }).catch(function (err) {
+        setStatus('<?php echo $this->translate("Connection failed") ?>', 'label-danger');
+        info(String(err && err.message ? err.message : err));
+    });
+}
+$('wp-login-form').addEventListener('submit', function (ev) { ev.preventDefault(); doRegister(); });
+
+$('wp-unregister').addEventListener('click', function () {
+    try { localStorage.removeItem('matupbx_wp_exten'); localStorage.removeItem('matupbx_wp_pass'); } catch (e) {}
+    stopMwi();
+    if (wakeLockSentinel) { try { wakeLockSentinel.release(); } catch (e) {} wakeLockSentinel = null; }
+    if (registerer) { registerer.unregister().catch(function () {}); }
+    if (ua) { ua.stop().catch(function () {}); }
+    ua = null; registerer = null; session = null; incoming = null;
+    setStatus('<?php echo $this->translate("Not registered") ?>', 'label-default');
+    refreshButtons(false, false);
+});
+
+$('wp-call-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (!ua) { return; }
+    var dest = $('wp-dest').value.trim();
+    if (!dest) { return; }
+    var host = window.location.hostname;
+    var target = SIP.UserAgent.makeURI('sip:' + dest + '@' + host);
+    var inviter = new SIP.Inviter(ua, target, {
+        sessionDescriptionHandlerOptions: { constraints: { audio: true, video: false } },
+        requestDelegate: {
+            onProgress: function (args) {
+                var response = (args && args.message) ? args.message : args;
+                if (response && (response.statusCode === 180 || response.statusCode === 183)) {
+                    info('<?php echo $this->translate("Calling") ?> ' + dest + ' \u2014 <?php echo $this->translate("Ringing") ?> (' + response.statusCode + ')');
+                }
+            },
+            onRedirect: function (args) {
+                var response = (args && args.message) ? args.message : args;
+                if (inviter._wp) { inviter._wp.reject = response; }
+            },
+            onReject: function (args) {
+                var response = (args && args.message) ? args.message : args;
+                if (inviter._wp) { inviter._wp.reject = response; }
+            }
+        }
+    });
+    session = inviter;
+    watchSession(inviter);
+    refreshButtons(true, true);
+    info('<?php echo $this->translate("Calling") ?> ' + dest + '…');
+    ensureAudio();
+    startRingTone();
+    inviter.invite().catch(function (err) {
+        stopRingTone();
+        info(String(err && err.message ? err.message : err));
+        session = null;
+        refreshButtons(true, false);
+    });
+});
+
+try {
+    var savedExten = localStorage.getItem('matupbx_wp_exten');
+    var savedPass = localStorage.getItem('matupbx_wp_pass');
+    if (savedExten && savedPass) {
+        $('wp-exten').value = savedExten;
+        $('wp-pass').value = savedPass;
+        $('wp-remember').checked = true;
+        doRegister();
+    }
+} catch (e) { /* localStorage indisponível */ }
+
+$('wp-answer').addEventListener('click', function () {
+    if (!incoming) { return; }
+    stopRingTone();
+    $('wp-answer').classList.remove('wp-btn-attend');
+    $('wp-answer').disabled = true;
+    $('wp-reject').disabled = true;
+    ensureAudio();
+    incoming.accept()
+        .catch(function (err) {
+            var txt = (err && err.name ? err.name + ' - ' : '') + String(err && err.message ? err.message : err);
+            if (incoming._wp) { incoming._wp.acceptError = txt; }
+            info('Erro ao atender: ' + txt);
+        });
+});
+
+$('wp-reject').addEventListener('click', function () {
+    if (!incoming) { return; }
+    stopRingTone();
+    $('wp-answer').classList.remove('wp-btn-attend');
+    if (incoming._wp) { incoming._wp.rejected = true; }
+    $('wp-answer').disabled = true;
+    $('wp-reject').disabled = true;
+    incoming.reject().catch(function () {});
+});
+
+$('wp-hangup').addEventListener('click', function () {
+    var s = session || incoming;
+    if (!s) { return; }
+    stopRingTone();
+    $('wp-answer').classList.remove('wp-btn-attend');
+    if (s._wp) { s._wp.localBye = true; }
+    try { s.bye(); } catch (e) { /* sessão em estado inicial */ }
+    try { s.terminate(); } catch (e) { /* ignore */ }
+});
+</script>

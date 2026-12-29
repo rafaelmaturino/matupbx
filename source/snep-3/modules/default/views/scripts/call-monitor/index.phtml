@@ -1,0 +1,203 @@
+<?php
+// Assets: usar baseUrl() (helper, sem index.php) -- a propriedade
+// $this->baseUrl inclui /index.php e quebra os caminhos estáticos.
+$this->headScript()->appendFile($this->baseUrl() . '/includes/javascript/morris.js-0.5.1/raphael-min.js');
+$this->headScript()->appendFile($this->baseUrl() . '/includes/javascript/morris.js-0.5.1/morris.min.js');
+$this->headLink()->appendStylesheet($this->baseUrl() . '/includes/javascript/morris.js-0.5.1/morris.css');
+?>
+<style>
+.cm-kpi { text-align: center; padding: 14px 6px; }
+.cm-kpi .cm-num { font-size: 30px; font-weight: 700; line-height: 1.1; }
+.cm-kpi .cm-lbl { font-size: 12px; opacity: .75; margin-top: 4px; }
+.cm-chip { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; color: #fff; }
+.cm-chip-ok { background: #2ea043; }
+.cm-chip-no { background: #d64545; }
+.cm-chip-busy { background: #e8a13a; }
+.cm-chip-other { background: #8a8f98; }
+.cm-rec { color: #e8a13a; }
+</style>
+
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title">
+            <i class="fa fa-area-chart"></i> <?php echo $this->translate("Call Monitor") ?>
+            <span class="pull-right">
+                <small id="cm-updated" class="text-muted"></small>
+                <button id="cm-refresh" class="btn btn-xs btn-default" title="<?php echo $this->translate("Refresh") ?>"><i class="fa fa-refresh"></i></button>
+                <a class='sn-dash-add' href="<?php echo $this->baseUrl ?>/default/index/index?dashboard_add=<?php echo $this->key ?>" title="<?php echo $this->translate('Add to dashboard'); ?>"></a>
+            </span>
+        </h3>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-2 col-sm-4"><div class="panel panel-default cm-kpi"><div class="cm-num" id="cm-kpi-total">-</div><div class="cm-lbl"><?php echo $this->translate("Today") ?></div></div></div>
+    <div class="col-md-2 col-sm-4"><div class="panel panel-default cm-kpi"><div class="cm-num" id="cm-kpi-answered" style="color:#2ea043">-</div><div class="cm-lbl"><?php echo $this->translate("Answered") ?></div></div></div>
+    <div class="col-md-2 col-sm-4"><div class="panel panel-default cm-kpi"><div class="cm-num" id="cm-kpi-unanswered" style="color:#d64545">-</div><div class="cm-lbl"><?php echo $this->translate("Not Answered") ?></div></div></div>
+    <div class="col-md-2 col-sm-4"><div class="panel panel-default cm-kpi"><div class="cm-num" id="cm-kpi-pct">-</div><div class="cm-lbl"><?php echo $this->translate("Answer Rate") ?></div></div></div>
+    <div class="col-md-2 col-sm-4"><div class="panel panel-default cm-kpi"><div class="cm-num" id="cm-kpi-avg">-</div><div class="cm-lbl"><?php echo $this->translate("Avg. Talk Time") ?></div></div></div>
+    <div class="col-md-2 col-sm-4"><div class="panel panel-default cm-kpi"><div class="cm-num" id="cm-kpi-active">-</div><div class="cm-lbl"><?php echo $this->translate("Active Calls") ?></div></div></div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title"><?php echo $this->translate("Answered x Not Answered - last 14 days") ?></h3></div>
+            <div class="panel-body"><div id="cm-daychart" style="height:280px"></div></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title"><?php echo $this->translate("Today by Status") ?></h3></div>
+            <div class="panel-body"><div id="cm-donut" style="height:280px"></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title"><?php echo $this->translate("Today by Hour") ?></h3></div>
+            <div class="panel-body"><div id="cm-hourchart" style="height:220px"></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">
+                <?php echo $this->translate("Recent Calls") ?>
+                <span class="pull-right"><a href="<?php echo $this->baseUrl ?>/default/calls-report/index"><?php echo $this->translate("Full report") ?> &raquo;</a></span>
+            </h3></div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover" id="cm-history">
+                    <thead><tr>
+                        <th><?php echo $this->translate("Date") ?></th>
+                        <th><?php echo $this->translate("Origin") ?></th>
+                        <th><?php echo $this->translate("Destination") ?></th>
+                        <th><?php echo $this->translate("Answered By") ?></th>
+                        <th><?php echo $this->translate("Queue") ?></th>
+                        <th><?php echo $this->translate("Status") ?></th>
+                        <th><?php echo $this->translate("Duration") ?></th>
+                        <th><?php echo $this->translate("Talk Time") ?></th>
+                        <th><?php echo $this->translate("Recording") ?></th>
+                    </tr></thead>
+                    <tbody><tr><td colspan="9"><?php echo $this->translate("Loading") ?>…</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var baseUrl = '<?php echo $this->baseUrl ?>';
+    var dayChart = null, hourChart = null, donutChart = null;
+    var COLORS = ['#2ea043', '#d64545', '#e8a13a', '#8a8f98', '#5b8def'];
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+        });
+    }
+
+    function renderDonut(data) {
+        var el = document.getElementById('cm-donut');
+        el.innerHTML = '';
+        if (!data || !data.length) {
+            el.innerHTML = '<p class="text-center text-muted" style="padding-top:110px"><?php echo $this->translate("No calls today") ?></p>';
+            donutChart = null;
+            return;
+        }
+        donutChart = new Morris.Donut({
+            element: 'cm-donut',
+            data: data,
+            colors: COLORS,
+            formatter: function (y) { return y; }
+        });
+    }
+
+    function renderCharts(d) {
+        if (typeof Morris === 'undefined') { return; }
+        if (!dayChart) {
+            dayChart = new Morris.Bar({
+                element: 'cm-daychart', data: d.per_day,
+                xkey: 'd', ykeys: ['answered', 'unanswered'],
+                labels: ['<?php echo $this->translate("Answered") ?>', '<?php echo $this->translate("Not Answered") ?>'],
+                stacked: true, barColors: ['#2ea043', '#d64545'],
+                gridTextColor: '#999', xLabelAngle: 45, hideHover: 'auto'
+            });
+        } else { dayChart.setData(d.per_day); }
+
+        if (!hourChart) {
+            // Bar (categoria) e nao Line: o Morris interpreta "08:00" como
+            // DATA (ano 1908) no eixo de linha -- era o 1900, 1901... no grafico.
+            hourChart = new Morris.Bar({
+                element: 'cm-hourchart', data: d.per_hour,
+                xkey: 'h', ykeys: ['answered', 'unanswered'],
+                labels: ['<?php echo $this->translate("Answered") ?>', '<?php echo $this->translate("Not Answered") ?>'],
+                stacked: true, barColors: ['#2ea043', '#d64545'],
+                gridTextColor: '#999', xLabelAngle: 45, hideHover: 'auto'
+            });
+        } else { hourChart.setData(d.per_hour); }
+
+        renderDonut(d.today_status);
+    }
+
+    function chipClass(raw) {
+        if (raw === 'ANSWERED') return 'cm-chip cm-chip-ok';
+        if (raw === 'BUSY') return 'cm-chip cm-chip-busy';
+        if (raw === 'NO ANSWER' || raw === 'FAILED') return 'cm-chip cm-chip-no';
+        return 'cm-chip cm-chip-other';
+    }
+
+    function renderHistory(rows) {
+        var tb = document.querySelector('#cm-history tbody');
+        if (!rows || !rows.length) {
+            tb.innerHTML = '<tr><td colspan="9"><?php echo $this->translate("No calls found") ?></td></tr>';
+            return;
+        }
+        var html = '';
+        rows.forEach(function (r) {
+            html += '<tr>'
+                + '<td>' + esc(r.date) + '</td>'
+                + '<td>' + esc(r.src) + '</td>'
+                + '<td>' + esc(r.dst) + '</td>'
+                + '<td>' + esc(r.answered_by || '-') + '</td>'
+                + '<td>' + (r.queue ? '<span class="cm-chip cm-chip-ok">Sim</span>' : '<span class="cm-chip cm-chip-other">Não</span>') + '</td>'
+                + '<td><span class="' + chipClass(r.status_raw) + '">' + esc(r.status) + '</span></td>'
+                + '<td>' + esc(r.duration_fmt) + '</td>'
+                + '<td>' + esc(r.billsec_fmt) + '</td>'
+                + '<td>' + (r.recording_url
+                    ? '<audio controls preload="none" src="' + esc(r.recording_url) + '" style="width:190px;height:28px;vertical-align:middle"></audio> <a href="' + esc(r.recording_url) + '" download title="<?php echo $this->translate("Download") ?>"><i class="fa fa-download"></i></a>'
+                    : '-') + '</td>'
+                + '</tr>';
+        });
+        tb.innerHTML = html;
+    }
+
+    function load() {
+        fetch(baseUrl + '/default/call-monitor/data', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (resp) { return resp.json(); })
+            .then(function (d) {
+                if (!d.ok) { return; }
+                var k = d.kpis;
+                document.getElementById('cm-kpi-total').textContent = k.total;
+                document.getElementById('cm-kpi-answered').textContent = k.answered;
+                document.getElementById('cm-kpi-unanswered').textContent = k.unanswered;
+                document.getElementById('cm-kpi-pct').textContent = k.answered_pct + '%';
+                document.getElementById('cm-kpi-avg').textContent = k.avg_talk;
+                document.getElementById('cm-kpi-active').textContent = (k.active_calls === null ? '-' : k.active_calls);
+                document.getElementById('cm-updated').textContent = '<?php echo $this->translate("Updated at") ?> ' + d.now;
+                renderCharts(d);
+                renderHistory(d.history);
+            })
+            .catch(function () { /* mantém o último estado em caso de falha */ });
+    }
+
+    document.getElementById('cm-refresh').addEventListener('click', load);
+    function start() { load(); setInterval(load, 15000); }
+    if (document.readyState === 'complete') { start(); } else { window.addEventListener('load', start); }
+})();
+</script>

@@ -1,0 +1,115 @@
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-pause-circle"></i> <?php echo $this->translate("Parked Calls") ?>
+            <span class="pull-right">
+                <small id="pk-updated" class="text-muted"></small>
+                <button id="pk-refresh" class="btn btn-xs btn-default" title="<?php echo $this->translate("Refresh") ?>"><i class="fa fa-refresh"></i></button>
+            </span>
+        </h3>
+    </div>
+    <div class="panel-body">
+        <p class="text-muted">
+            <?php echo $this->translate("Chamadas estacionadas (posições 701–720). Estacione com #72 durante uma chamada; busque discando a posição no telefone ou use o botão Buscar — o ramal selecionado toca e, ao atender, a chamada é retomada.") ?>
+        </p>
+        <form class="form-inline" id="pk-fetch-form" style="margin-bottom:12px">
+            <label><?php echo $this->translate("Buscar no ramal") ?>
+                <select class="form-control" id="pk-peer">
+                    <?php foreach ($this->extensions as $ext): ?>
+                        <option value="<?php echo $this->escape($ext['name']) ?>" <?php echo ($ext['name'] === $this->userExt) ? 'selected' : '' ?>><?php echo $this->escape($ext['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label><?php echo $this->translate("Device") ?>
+                <select class="form-control" id="pk-device">
+                    <option value="phone"><?php echo $this->translate("Desk phone") ?></option>
+                    <option value="web">Webphone</option>
+                </select>
+            </label>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-striped table-condensed" id="pk-table">
+                <thead><tr>
+                    <th><?php echo $this->translate("Position") ?></th>
+                    <th><?php echo $this->translate("Caller") ?></th>
+                    <th><?php echo $this->translate("Parked by") ?></th>
+                    <th><?php echo $this->translate("Parking lot") ?></th>
+                    <th><?php echo $this->translate("Duration") ?></th>
+                    <th></th>
+                </tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <p id="pk-empty" class="text-muted" style="display:none"><?php echo $this->translate("Nenhuma chamada estacionada no momento.") ?></p>
+        <p id="pk-info" class="text-danger"></p>
+    </div>
+</div>
+
+<script type="text/javascript">
+(function () {
+    var base = '<?php echo $this->baseUrl ?>';
+    function esc(s) {
+        return String(s === null || s === undefined ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+    function load() {
+        jQuery.ajax({
+            url: base + '/default/parking/data',
+            dataType: 'json',
+            success: function (res) {
+                var tbody = jQuery('#pk-table tbody');
+                tbody.empty();
+                if (!res || !res.ok) {
+                    jQuery('#pk-info').text(esc(res && res.error ? res.error : 'AMI indisponível'));
+                    return;
+                }
+                jQuery('#pk-info').text('');
+                jQuery('#pk-updated').text(new Date().toLocaleTimeString());
+                jQuery('#pk-empty').toggle(!res.parked.length);
+                jQuery.each(res.parked, function (_, c) {
+                    var btn = '<button type="button" class="btn btn-xs btn-add pk-fetch" data-pos="' + esc(c.exten) + '">'
+                        + '<i class="fa fa-phone"></i> <?php echo $this->translate("Buscar") ?></button>';
+                    tbody.append('<tr><td><strong>' + esc(c.exten) + '</strong></td>'
+                        + '<td>' + esc(c.caller) + (c.caller_name ? ' (' + esc(c.caller_name) + ')' : '') + '</td>'
+                        + '<td>' + esc(c.parked_by) + '</td>'
+                        + '<td>' + esc(c.lot) + '</td>'
+                        + '<td>' + esc(c.duration_label) + '</td>'
+                        + '<td>' + btn + '</td></tr>');
+                });
+            },
+            error: function () {
+                jQuery('#pk-info').text('<?php echo $this->translate("Falha ao consultar o Asterisk") ?>');
+            }
+        });
+    }
+    jQuery(document).on('click', '.pk-fetch', function () {
+        var pos = jQuery(this).data('pos');
+        var peer = jQuery('#pk-peer').val();
+        var device = jQuery('#pk-device').val();
+        if (!peer) { jQuery('#pk-info').text('<?php echo $this->translate("Selecione um ramal") ?>'); return; }
+        jQuery('#pk-info').text('');
+        jQuery(this).prop('disabled', true);
+        jQuery.ajax({
+            url: base + '/default/parking/fetch',
+            data: { pos: pos, peer: peer, device: device },
+            dataType: 'json',
+            success: function (res) {
+                if (res && res.ok) {
+                    jQuery('#pk-info').removeClass('text-danger').addClass('text-success')
+                        .text('<?php echo $this->translate("Buscando chamada") ?> ' + pos + ' <?php echo $this->translate("no ramal") ?> ' + peer + '…');
+                } else {
+                    jQuery('#pk-info').removeClass('text-success').addClass('text-danger')
+                        .text(esc(res && res.error ? res.error : 'erro'));
+                }
+                load();
+            },
+            error: function () {
+                jQuery('#pk-info').text('<?php echo $this->translate("Falha ao buscar a chamada") ?>');
+            }
+        });
+    });
+    jQuery('#pk-refresh').on('click', load);
+    load();
+    setInterval(load, 5000);
+})();
+</script>

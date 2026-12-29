@@ -1,0 +1,81 @@
+<?php
+$this->headLink()->appendStylesheet( $this->baseUrl() . "/css/bootstrap-duallistbox.css" );
+?>
+
+<script type="text/javascript" src="/snep/includes/javascript/jquery.bootstrap-duallistbox.js"></script>
+  
+<div class="row">
+
+    <form id="selectboxform" method="post" class="form-horizontal" action="<?php echo $this->url(array("controller" => "queues", "action" => "members"), null, false); ?>" METHOD="post">
+
+        <select multiple="multiple" size="10" name="duallistbox_group[]" id="select">
+      	   
+      	    <?php foreach($this->notMembers as $y => $noMember){ ?>      
+      	    	<option value="<?php echo Snep_Html::escape($y); ?>"><?php echo $noMember;?></option>
+      	    <?php }?>
+      	    
+      	    <?php foreach($this->members as $x => $member){?>
+      		    <option value="<?php echo Snep_Html::escape($x); ?>" selected="selected"><?php echo $member;?></option>
+      	    <?php } ?>
+        </select>
+
+        <br>
+        <div class="snep-body-footer-buttons">
+            <button type="submit" class="btn btn-add" name="save" value="save"><?php echo $this->translate("Save");?></button>
+              &nbsp;&nbsp;&nbsp;
+          	 <a class="btn btn-outline btn-add" href="javascript:window.history.go(-1)" role="button"><?php echo $this->translate("Cancel")?></a>
+        </div>
+    </form>
+</div>
+
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title"><?php echo $this->translate("Member settings") ?></h3></div>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead><tr>
+                        <th><?php echo $this->translate("Member") ?></th>
+                        <th><?php echo $this->translate("Penalty") ?></th>
+                        <th><?php echo $this->translate("Status") ?></th>
+                        <th><?php echo $this->translate("Pause reason") ?></th>
+                        <th></th>
+                    </tr></thead>
+                    <tbody>
+                    <?php if (!empty($this->memberRows)) : foreach ($this->memberRows as $mr) : ?>
+                        <tr>
+                        <form method="post" action="<?php echo $this->url(array("controller" => "queues", "action" => "members"), null, false); ?>">
+                            <input type="hidden" name="member_interface" value="<?php echo Snep_Html::escape($mr['interface']); ?>">
+                            <td><?php echo Snep_Html::escape($mr['interface']); ?></td>
+                            <td><input type="number" min="0" class="form-control input-sm" style="width:80px" name="member_penalty" value="<?php echo Snep_Html::escape($mr['penalty']); ?>"></td>
+                            <td><?php echo !empty($mr['paused']) ? '<span class="label label-warning">' . $this->translate("Paused") . '</span>' : '<span class="label label-success">' . $this->translate("Active") . '</span>'; ?></td>
+                            <td><input type="text" class="form-control input-sm" name="member_reason" value="<?php echo Snep_Html::escape($mr['reason_paused']); ?>" placeholder="<?php echo $this->translate("Pause reason"); ?>"></td>
+                            <td style="white-space:nowrap">
+                                <button type="submit" name="member_action" value="pause" class="btn btn-warning btn-xs" <?php echo !empty($mr['paused']) ? 'disabled' : ''; ?>><i class="fa fa-pause"></i> <?php echo $this->translate("Pause"); ?></button>
+                                <button type="submit" name="member_action" value="unpause" class="btn btn-success btn-xs" <?php echo !empty($mr['paused']) ? '' : 'disabled'; ?>><i class="fa fa-play"></i> <?php echo $this->translate("Unpause"); ?></button>
+                            </td>
+                        </form>
+                        </tr>
+                    <?php endforeach; endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+jQuery.noConflict();
+        
+jQuery("#selectboxform").submit(function() {
+    return true;
+});
+
+var profile = jQuery('select[name="duallistbox_group[]"]').bootstrapDualListbox({
+    selectedListLabel: "<?php echo $this->translate('Selected'); ?>" ,
+    nonSelectedListLabel: "<?php echo $this->translate('Available'); ?>",
+    infoText: "<?php echo $this->translate('Showing all '); ?> {0}"
+    });
+</script>

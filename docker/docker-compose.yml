@@ -1,0 +1,160 @@
+services:
+  # Stack padrão (migração finalizada): Ubuntu 24.04 + PHP 8.6 + MariaDB 13.1.2 + Asterisk 24.0.0 (PJSIP)
+  db:
+    container_name: docker-MatuPBX-db
+    hostname: docker-MatuPBX-db
+    image: mariadb:13.1.2
+    command: --sql-mode=NO_ENGINE_SUBSTITUTION
+    environment:
+      TZ: America/Sao_Paulo
+      SNEP_PUBLIC_IP: "${SNEP_PUBLIC_IP:-}"
+      MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD:?defina MARIADB_ROOT_PASSWORD em docker/.env}"
+      MARIADB_DATABASE: snep
+      MARIADB_USER: snep
+      MARIADB_PASSWORD: "${MARIADB_PASSWORD:?defina MARIADB_PASSWORD em docker/.env}"
+    volumes:
+      - snep-db13:/var/lib/mysql
+    ports:
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "127.0.0.1", "-usnep", "-p${MARIADB_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  snep:
+    container_name: docker-MatuPBX
+    hostname: docker-MatuPBX
+    build:
+      context: ..
+      dockerfile: docker/modern/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    # Host networking é recomendado para PBX real (SIP/RTP sem NAT do Docker).
+    # Para teste local em bridge, comente network_mode e use as portas abaixo.
+    network_mode: host
+    # sngrep needs packet capture on the host interface (same net namespace).
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: snep
+      DB_USER: snep
+      DB_PASS: "${MARIADB_PASSWORD:?defina MARIADB_PASSWORD em docker/.env}"
+      SNEP_SIP_DRIVER: pjsip
+      TZ: America/Sao_Paulo
+      SNEP_PUBLIC_IP: "${SNEP_PUBLIC_IP:-}"
+      MATUPBX_TAILSCALE_MODE: "${MATUPBX_TAILSCALE_MODE:-embedded}"
+    volumes:
+      - ../configs/asterisk-modern:/etc/asterisk
+      - ../backups/recordings:/var/www/html/snep/arquivos
+      - ../backups/logs:/var/log/snep
+      # Módulo Tailscale: socket do tailscaled do HOST quando presente
+      # (modo host). Sem host tailscaled, o daemon embutido assume
+      # (socket próprio; estado persistido no volume tailscale-state).
+      - /run/tailscale:/run/tailscale
+      - tailscale-state:/var/lib/tailscale
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Legado/compatibilidade (somente referência). Não usar para novas instalações.
+  # ---------------------------------------------------------------------------
+  db-legacy:
+    profiles: ["legacy"]
+    image: mariadb:10.5
+    command: --sql-mode=NO_ENGINE_SUBSTITUTION
+    environment:
+      MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD:?defina MARIADB_ROOT_PASSWORD em docker/.env}"
+      MARIADB_DATABASE: snep
+      MARIADB_USER: snep
+      MARIADB_PASSWORD: "${MARIADB_PASSWORD:?defina MARIADB_PASSWORD em docker/.env}"
+    volumes:
+      - snep-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-usnep", "-p${MARIADB_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  snep-legacy:
+    profiles: ["legacy"]
+    build:
+      context: ..
+      dockerfile: docker/snep/Dockerfile
+    depends_on:
+      db-legacy:
+        condition: service_healthy
+    network_mode: host
+    environment:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: snep
+      DB_USER: snep
+      DB_PASS: "${MARIADB_PASSWORD:?defina MARIADB_PASSWORD em docker/.env}"
+    volumes:
+      - ../configs/asterisk:/etc/asterisk
+      - ../backups/recordings:/var/www/html/snep/arquivos
+      - ../backups/logs:/var/log/snep
+    restart: unless-stopped
+
+  # PHP 8.2 (referência histórica de modernização)
+  snep-php8:
+    profiles: ["php8"]
+    build:
+      context: ..
+      dockerfile: docker/php8/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8082:80"
+    volumes:
+      - ../configs/asterisk:/etc/asterisk
+    restart: unless-stopped
+
+  # Asterisk 20 LTS (chan_sip legado) - referência
+  snep-ast20:
+    profiles: ["ast20"]
+    build:
+      context: ..
+      dockerfile: docker/snep/Dockerfile
+      args:
+        ASTERISK_VERSION: "20.22.0"
+    depends_on:
+      db-legacy:
+        condition: service_healthy
+    environment:
+      DB_HOST: db-legacy
+      DB_PORT: "3306"
+      DB_NAME: snep
+      DB_USER: snep
+      DB_PASS: "${MARIADB_PASSWORD:?defina MARIADB_PASSWORD em docker/.env}"
+    volumes:
+      - ../configs/asterisk-ast20:/etc/asterisk
+      - ../backups/recordings-ast20:/var/www/html/snep/arquivos
+      - ../backups/logs-ast20:/var/log/snep
+    restart: "no"
+
+  headscale:
+    image: headscale/headscale:latest
+    container_name: docker-MatuPBX-headscale
+    profiles: ["tailscale"]
+    volumes:
+      - ./headscale:/etc/headscale
+      - headscale-data:/var/lib/headscale
+    ports:
+      - "8080:8080"
+      - "3478:3478/udp"
+    command: serve
+    restart: "unless-stopped"
+
+volumes:
+  snep-db:
+  snep-db13:
+  headscale-data:
+  tailscale-state:

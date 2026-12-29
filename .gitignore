@@ -1,0 +1,23 @@
+# Runtime, backups e dados (nunca commitar)
+backups/
+original/
+*.iso
+__pycache__/
+*.pyc
+# Segredos e runtime do bind-mount vivo
+.env
+docker/.env
+configs/asterisk-modern/certs/
+configs/asterisk-modern/.ami-secret
+configs/asterisk-modern/manager.conf
+configs/asterisk-modern/snep/snep-pjsip.conf
+configs/asterisk-modern/snep/snep-sip.conf
+configs/asterisk-modern/snep/snep-sip-trunks.conf
+configs/asterisk-modern/snep/snep-iax2.conf
+configs/asterisk-modern/snep/snep-iax2-trunks.conf
+**/*.key
+**/*.pem
+google-services.json
+configs/asterisk-modern/.snep-deployed
+docker/pjproject-2.17.tar.bz2
+docker/modern/Dockerfile.seed

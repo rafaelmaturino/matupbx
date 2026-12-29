@@ -1,0 +1,264 @@
+<?php
+/** @var Zend_View $this */
+$cfg = $this->cfg;
+$serverAddr = (isset($this->serverDns) && $this->serverDns !== '') ? $this->serverDns : ($cfg['tailscale_server_name'] !== '' ? $cfg['tailscale_server_name'] : $this->serverIp);
+?>
+<div class="col-lg-12">
+    <?php if ($this->key): ?>
+        <a title="<?php echo $this->translate("Add to dashboard"); ?>"
+           href="<?php echo $this->baseUrl . "/dashboard/dashboard_add/key/" . $this->key; ?>"
+           class="sn-dash-add btn btn-default"><i class="fa fa-plus"></i></a>
+    <?php endif; ?>
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title"><i class="fa fa-shield"></i>
+                <?php echo $this->translate("Tailscale Module"); ?> —
+                <?php echo $this->translate("PBX and softphones on the same private network"); ?>
+            </h3>
+        </div>
+        <div class="panel-body">
+            <p class="text-muted">
+                <?php echo $this->translate("When the PBX is activated on a tailnet, every phone joins the same virtual network and reaches the PBX by its tailnet name/IP — no port forwarding and no public IP needed."); ?>
+            </p>
+
+            <form id="ts-form" class="form-horizontal">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label"><?php echo $this->translate("Mode"); ?></label>
+                    <div class="col-sm-6">
+                        <select id="ts-mode" class="form-control">
+                            <option value="official" <?php echo $cfg['tailscale_mode'] === 'official' ? 'selected' : ''; ?>>
+                                <?php echo $this->translate("Official Tailscale (tailscale.com)"); ?></option>
+                            <option value="headscale" <?php echo $cfg['tailscale_mode'] === 'headscale' ? 'selected' : ''; ?>>
+                                <?php echo $this->translate("Embedded Headscale (self-hosted)"); ?></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label"><?php echo $this->translate("PBX name on the network (MagicDNS)"); ?></label>
+                    <div class="col-sm-6">
+                        <input id="ts-server-name" class="form-control" value="<?php echo $this->escape($cfg['tailscale_server_name']); ?>"
+                               placeholder="matupbx.minhaempresa.ts.net">
+                    </div>
+                </div>
+                <div id="ts-headscale-fields" style="display:none">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label">Headscale URL</label>
+                        <div class="col-sm-6">
+                            <input id="ts-server-url" class="form-control" value="<?php echo $this->escape($cfg['tailscale_server_url']); ?>"
+                                   placeholder="http://100.64.0.10:8080">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label"><?php echo $this->translate("API key"); ?></label>
+                        <div class="col-sm-6">
+                            <input id="ts-api-key" type="password" class="form-control"
+                                   value="<?php echo $this->escape($cfg['tailscale_api_key']); ?>">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label">Namespace</label>
+                        <div class="col-sm-6">
+                            <input id="ts-namespace" class="form-control" value="<?php echo $this->escape($cfg['tailscale_namespace']); ?>">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-6">
+                        <button type="button" id="ts-save" class="btn btn-primary">
+                            <i class="fa fa-save"></i> <?php echo $this->translate("Save"); ?></button>
+                        <button type="button" id="ts-preauth" class="btn btn-default">
+                            <i class="fa fa-key"></i> <?php echo $this->translate("Generate access key"); ?></button>
+                        <span id="ts-save-msg" class="text-success"></span>
+                    </div>
+                </div>
+            </form>
+
+            <hr>
+            <h4><?php echo $this->translate("Server on the network"); ?></h4>
+            <p>
+                <?php echo $this->translate("Full name"); ?>:
+                <strong id="ts-server-dns"><?php echo (isset($this->serverDns) && $this->serverDns !== '') ? $this->escape($this->serverDns) : $this->translate("not connected"); ?></strong>
+            </p>
+            <p>
+                <?php echo $this->translate("Detected tailnet IP"); ?>:
+                <strong><?php echo $this->serverIp !== '' ? $this->escape($this->serverIp) : $this->translate("not connected"); ?></strong>
+                (<?php echo $this->escape($this->hostname); ?>)
+            </p>
+            <p>
+                <?php echo $this->translate("Tailscale daemon"); ?>:
+                <span id="ts-state" class="label label-default">…</span>
+                <span class="text-muted"><?php echo $this->translate("Tailscale daemon"); ?>: <strong id="ts-dmode">—</strong></span>
+                <button type="button" id="ts-start" class="btn btn-xs btn-success"><i class="fa fa-play"></i> Start</button>
+                <button type="button" id="ts-restart" class="btn btn-xs btn-warning"><i class="fa fa-refresh"></i> Restart</button>
+                <button type="button" id="ts-stop" class="btn btn-xs btn-danger"><i class="fa fa-stop"></i> Stop</button>
+            </p>
+            <div id="ts-msg" class="alert alert-danger" style="display:none"></div>
+            <div id="ts-authbox" class="alert alert-warning" style="display:none">
+                <?php echo $this->translate("Waiting for login — open this link and sign in to authorize this PBX once:"); ?>
+                <a id="ts-authurl" href="#" target="_blank" rel="noopener"></a>
+            </div>
+            <p class="text-muted">
+                <?php echo $this->translate("On the PBX host, join it with"); ?>:
+                <code id="ts-join-server">tailscale up --hostname=matupbx</code>
+            </p>
+            <div id="ts-key-box" class="alert alert-info" style="display:none">
+                <strong><?php echo $this->translate("Access key generated"); ?>:</strong>
+                <code id="ts-key-value"></code><br>
+                <?php echo $this->translate("On Android/Windows, install Tailscale, point it to this server (Headscale) and authenticate with this key, or run"); ?>:
+                <code id="ts-join-cmd"></code>
+            </div>
+
+            <div id="ts-nodes-box" style="display:none">
+                <h4><?php echo $this->translate("Devices on the network"); ?></h4>
+                <table class="table table-striped table-condensed">
+                    <thead><tr><th><?php echo $this->translate("Device"); ?></th><th>IP</th><th>Status</th></tr></thead>
+                    <tbody id="ts-nodes"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title"><i class="fa fa-list-alt"></i>
+                <?php echo $this->translate("Action log"); ?></h3>
+        </div>
+        <div class="panel-body">
+            <table class="table table-striped table-condensed">
+                <thead><tr>
+                    <th><?php echo $this->translate("When"); ?></th>
+                    <th><?php echo $this->translate("User"); ?></th>
+                    <th><?php echo $this->translate("Action"); ?></th>
+                    <th><?php echo $this->translate("Command"); ?></th>
+                    <th><?php echo $this->translate("Output"); ?></th>
+                    <th><?php echo $this->translate("State"); ?></th>
+                </tr></thead>
+                <tbody id="ts-log"><tr><td colspan="6" class="text-muted">—</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title"><i class="fa fa-phone"></i>
+                <?php echo $this->translate("Softphone provisioning (Android / Windows)"); ?></h3>
+        </div>
+        <div class="panel-body">
+            <p class="text-muted">
+                <?php echo $this->translate("Install Tailscale on the phone/PC, join the same network, then create the SIP account with the data below (Zoiper, Linphone or MicroSIP)."); ?>
+            </p>
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th><?php echo $this->translate("Extension"); ?></th>
+                    <th><?php echo $this->translate("Server address"); ?></th>
+                    <th><?php echo $this->translate("User"); ?></th>
+                    <th><?php echo $this->translate("Password"); ?></th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($this->extensions as $ext): ?>
+                    <tr>
+                        <td><?php echo $this->escape($ext['name']); ?></td>
+                        <td class="ts-srv"><?php echo $this->escape($serverAddr); ?></td>
+                        <td><?php echo $this->escape($ext['name']); ?></td>
+                        <td><code class="ts-pw"><?php echo $this->escape($ext['secret']); ?></code></td>
+                        <td><button type="button" class="btn btn-xs btn-default ts-copy">
+                            <i class="fa fa-copy"></i> <?php echo $this->translate("Copy"); ?></button></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var base = <?php echo json_encode($this->baseUrl); ?>;
+    function $(id) { return document.getElementById(id); }
+    function modeFields() { $('ts-headscale-fields').style.display = $('ts-mode').value === 'headscale' ? '' : 'none'; }
+    $('ts-mode').addEventListener('change', modeFields); modeFields();
+
+    function postData(action, data) {
+        return fetch(base + '/tailscale/' + action, {
+            method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: new URLSearchParams(data)
+        }).then(function (r) { return r.json(); });
+    }
+    function formData() {
+        return {mode: $('ts-mode').value, server_url: $('ts-server-url').value,
+                api_key: $('ts-api-key').value, namespace: $('ts-namespace').value,
+                server_name: $('ts-server-name').value};
+    }
+    $('ts-save').addEventListener('click', function () {
+        postData('save', formData()).then(function () {
+            $('ts-save-msg').textContent = '<?php echo $this->translate("Saved"); ?>';
+            refresh();
+        });
+    });
+    $('ts-preauth').addEventListener('click', function () {
+        postData('save', formData()).then(function () {
+            return postData('preauth', {});
+        }).then(function (r) {
+            if (r.ok) {
+                $('ts-key-box').style.display = '';
+                $('ts-key-value').textContent = r.key;
+                $('ts-join-cmd').textContent = 'tailscale up --login-server=' + $('ts-server-url').value.replace(/\/$/, '') +
+                    ' --authkey=' + r.key;
+            } else {
+                alert(r.error || 'Erro');
+            }
+        });
+    });
+    function refresh() {
+        fetch(base + '/tailscale/data').then(function (r) { return r.json(); }).then(function (d) {
+            setState(d.backend_state, d.logged_out); setAuth(d.auth_url, d.backend_state, d.logged_out); var dm = $('ts-dmode'); if (dm) { dm.textContent = d.daemon_mode === 'embedded' ? '<?php echo $this->translate("Daemon (embedded in MatuPBX)"); ?>' : '<?php echo $this->translate("Daemon (host)"); ?>'; } renderLog(d.log);
+            var sdEl = $('ts-server-dns'); if (sdEl) { sdEl.textContent = d.server_dns || d.server_name || '—'; }
+            var srvAddr = d.server_dns || d.server_name;
+            if (srvAddr) {
+                document.querySelectorAll('.ts-srv').forEach(function (el) { el.textContent = srvAddr; });
+            }
+            if (d.headscale_ok && d.nodes.length) {
+                $('ts-nodes-box').style.display = '';
+                $('ts-nodes').innerHTML = d.nodes.map(function (n) {
+                    return '<tr><td>' + n.name + '</td><td>' + n.ips + '</td><td>' +
+                        (n.online ? '<span class="text-success">online</span>' : '<span class="text-muted">offline</span>') + '</td></tr>';
+                }).join('');
+            }
+        }).catch(function () {});
+    }
+    document.querySelectorAll('.ts-copy').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var tr = btn.closest('tr');
+            var txt = tr.querySelector('.ts-srv').textContent + ' ' +
+                      tr.children[2].textContent + ' ' + tr.querySelector('.ts-pw').textContent;
+            if (navigator.clipboard) { navigator.clipboard.writeText(txt); }
+        });
+    });
+    function stateLabel(st) {
+        if (st === 'Running') return ['<?php echo $this->translate("Running"); ?>', 'label-success'];
+        if (st === 'Stopped') return ['<?php echo $this->translate("Stopped"); ?>', 'label-danger'];
+        if (st === 'NeedsLogin') return ['<?php echo $this->translate("NeedsLogin"); ?>', 'label-warning'];
+        return [st || '—', 'label-default'];
+    }
+    function setState(st, loggedOut) { var l = stateLabel(st); if (loggedOut && st === 'Running') { l = ['<?php echo $this->translate("Disconnected from server (login required)"); ?>', 'label-warning']; } var el = $('ts-state'); if (el) { el.textContent = l[0]; el.className = 'label ' + l[1]; } }
+    function setAuth(url, state, loggedOut) { var b = $('ts-authbox'); if (!b) return; if (url && (state === 'NeedsLogin' || loggedOut)) { b.style.display = ''; var a = $('ts-authurl'); a.href = url; a.textContent = url; } else { b.style.display = 'none'; } }
+    function toggle(st) { return postData('toggle', {state: st}).then(function (r) { var m = $('ts-msg'); if (m) { if (r.message) { m.textContent = r.message; m.style.display = ''; } else { m.style.display = 'none'; } } setState(r.backend_state, r.logged_out); setAuth(r.auth_url, r.backend_state, r.logged_out); refresh(); }); }
+    $('ts-start').addEventListener('click', function () { toggle('start'); });
+    $('ts-stop').addEventListener('click', function () { toggle('stop'); });
+    $('ts-restart').addEventListener('click', function () { toggle('restart'); });
+    function esc(t) { var d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML; }
+    function renderLog(rows) {
+        var tb = $('ts-log'); if (!tb) return;
+        if (!rows || !rows.length) { tb.innerHTML = '<tr><td colspan="6" class="text-muted">—</td></tr>'; return; }
+        tb.innerHTML = rows.map(function (r) {
+            return '<tr><td>' + esc(r.created) + '</td><td>' + esc(r.user_name) + '</td><td>' + esc(r.action) +
+                '</td><td><code>' + esc(r.command) + '</code></td><td><code title="' + esc(r.output) + '">' + esc((r.output || '').slice(0, 120)) +
+                '</code></td><td>' + esc(r.result_state) + '</td></tr>';
+        }).join('');
+    }
+    refresh();
+})();
+</script>

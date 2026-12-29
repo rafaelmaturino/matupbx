@@ -1,0 +1,15 @@
+# Use the Asterisk 20 test service with host networking, taking over the SIP
+# ports while the main `snep` service is stopped.
+#
+#   cd docker
+#   docker compose stop snep
+#   docker compose -f docker-compose.yml -f docker-compose.ast20-host.yml --profile ast20 up -d snep-ast20
+#
+# Back to the original PBX:
+#   docker compose -f docker-compose.yml -f docker-compose.ast20-host.yml --profile ast20 stop snep-ast20
+#   docker compose start snep
+services:
+  snep-ast20:
+    network_mode: host
+    environment:
+      DB_HOST: 127.0.0.1
